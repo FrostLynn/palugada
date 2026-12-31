@@ -172,11 +172,12 @@ li { margin-bottom: 14px }
 .back:hover { text-decoration: underline }
 .back svg, .tool .primary svg { width: 22px; height: 22px }
 .converter { padding-top: 22px }
-.catalog { max-width: 768px; padding-top: clamp(54px, 10vh, 112px) }
-.catalog .intro { font-size: 21px; margin-bottom: 46px }
+.catalog { max-width: 860px; padding-top: clamp(36px, 6vh, 76px) }
+.catalog .intro { font-size: 21px; margin-bottom: 34px }
+.catalog nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px }
 .tool {
-  display: grid;
-  grid-template-columns: 38% 1fr;
+  display: flex;
+  flex-direction: column;
   text-align: left;
   background: var(--surface);
   border: var(--edge);
@@ -188,21 +189,21 @@ li { margin-bottom: 14px }
   display: grid;
   place-items: center;
   background: #d2b5ff;
-  border-right: var(--edge);
+  border-bottom: var(--edge);
 }
-.art svg { width: 85%; stroke: #131217; stroke-width: 4 }
-.details { padding: clamp(26px,4vw,44px) }
-.details h2 { font-size: 40px; line-height: 1.2 }
-.details p { margin: 12px 0 26px; font-size: 18px }
+.photos { background: #8ee3af }
+.art svg { width: 210px; stroke: #131217; stroke-width: 4 }
+.details { padding: 26px 30px 32px; display: flex; flex-direction: column; flex: 1 }
+.details h2 { font-size: 34px; line-height: 1.2 }
+.details p { margin: 10px 0 22px; font-size: 17px; flex: 1 }
 .tool .primary { width: fit-content; padding: 11px 22px; gap: 18px }
 .tool:hover .primary { transform: translate(-2px,-2px); box-shadow: 6px 6px #131217 }
 .tool:active .primary { transform: translate(3px,3px); box-shadow: 1px 1px #131217 }
 dialog p { margin: 16px 0 22px }
-@media (max-width: 620px) {
+@media (max-width: 700px) {
   .catalog { max-width: 410px; padding-top: 42px }
   .catalog .intro { font-size: 17px; margin-bottom: 28px }
-  .tool { grid-template-columns: 1fr }
-  .art { border-right: none; border-bottom: var(--edge) }
+  .catalog nav { grid-template-columns: 1fr }
   .art svg { width: 188px }
   .details { padding: 24px 24px 28px }
   .details h2 { font-size: 30px }
