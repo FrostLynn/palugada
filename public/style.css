@@ -13,11 +13,32 @@ body {
   --dot: #dcd8ce;
   --edge: 3px solid #131217;
   --shadow: 4px 4px #131217;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   color: var(--ink);
   background: radial-gradient(var(--dot) 1px, transparent 1.25px) center / 20px 20px var(--paper);
   font: 600 16px/1.5 Jakarta, sans-serif;
 }
+footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px max(5%, (100% - 1180px)/2);
+  border-top: var(--edge);
+  background: var(--surface);
+  font-size: 14px;
+}
+footer a {
+  padding: 10px 0;
+  color: inherit;
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+footer a:hover { text-decoration-thickness: 3px }
 body.dark {
   --paper: #23212c;
   --surface: #34313f;

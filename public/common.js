@@ -1,5 +1,14 @@
 import './language.js'
 
+const footer = document.createElement('footer')
+const github = document.createElement('a')
+github.href = 'https://github.com/FrostLynn/palugada'
+github.target = '_blank'
+github.rel = 'noopener noreferrer'
+github.textContent = 'GitHub ↗'
+footer.append(`© ${new Date().getFullYear()} Palugada`, github)
+document.querySelector('main').after(footer)
+
 const theme = document.querySelector('#theme')
 
 function applyTheme(dark) {
