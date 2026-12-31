@@ -11,3 +11,35 @@ Thumbs.db
 *.log
 
 node_modules/
+
+# Konfigurasi, skill, dan metadata asisten AI
+.agents/
+.codex/
+.impeccable/
+.claude/
+.cursor/
+.gemini/
+.agent/
+.aider*
+.windsurf/
+.kiro/
+.roo/
+.continue/
+.cursorrules
+.cursorignore
+.windsurfrules
+.claudeignore
+
+# Instruksi dan konteks untuk asisten AI
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+GEMINI.md
+DESIGN.md
+PRODUCT.md
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/agents/
+.github/skills/
+.github/hooks/impeccable.json
