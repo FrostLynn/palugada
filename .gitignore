@@ -9,3 +9,5 @@ Thumbs.db
 
 # Log
 *.log
+
+node_modules/
