@@ -19,6 +19,7 @@ const modes = {
   compress: ['Kompres', 'Cocok untuk hasil scan. Halaman dijadikan gambar sehingga teks dan tautan interaktif ikut diratakan.', '<label>Kualitas (1–100) <input type="number" name="quality" min="1" max="100" value="62" required></label>', 'edit'],
   annotate: ['Watermark & Nomor', 'Tambahkan watermark di tengah halaman atau nomor di bagian bawah.', range + '<label>Teks watermark <input name="text" maxlength="120"></label><label>Logo pengganti teks <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label><label>Opasitas watermark <input type="number" name="opacity" min="1" max="100" value="25" required></label><label><input name="number" type="checkbox" checked> Tambahkan nomor halaman</label><label>Mulai dari <input name="start" type="number" min="1" max="99999" value="1" required></label>', 'edit'],
   ocr: ['OCR PDF', 'Tambahkan lapisan teks yang bisa dicari ke halaman hasil scan.', range + language, 'edit'],
+  crop: ['Crop Halaman', 'Seret kotak untuk memilih area yang dipertahankan. Crop menyembunyikan bagian luar tanpa menghapus isinya.', '<div data-editor="crop"></div><label><input type="checkbox" name="all"> Terapkan potongan terakhir ke semua halaman</label>', 'edit'],
   image: ['Gambar', 'Simpan satu gambar per halaman. Beberapa gambar dikemas dalam ZIP.', range + '<label>Format <select name="format"><option>png</option><option>jpg</option><option>webp</option></select></label><label>Sisi terpanjang <select name="resolution"><option value="1200">1.200 px</option><option value="2000" selected>2.000 px</option><option value="3000">3.000 px</option></select></label>', 'export'],
   text: ['Teks (TXT)', 'Ekspor teks dengan urutan baca perkiraan.', range + optionalOcr, 'export'],
   word: ['Word', 'Ekspor teks yang bisa diedit. Tata letak PDF bisa berubah.', range + optionalOcr, 'export'],
@@ -33,6 +34,7 @@ const icons = {
   compress: { color: '#d2b5ff', symbol: '<path d="m9 15 5 5m0-5v5H9m14 9-5-5m0 5v-5h5"/>' },
   annotate: { color: '#ffdf58', letter: '#' },
   ocr: { color: '#94c6ff', symbol: '<path d="M9 19v-4h4m6 0h4v4m0 6v4h-4m-6 0H9v-4m4-3h6"/>' },
+  crop: { color: '#8ee3af', symbol: '<path d="M10 14v13h13M7 17h13v13"/>' },
   image: { color: '#d2b5ff', images: true },
   text: { color: '#ffdf58', letter: 'T' },
   word: { color: '#94c6ff', letter: 'W' },
@@ -238,6 +240,7 @@ async function process(options) {
     options.edit = editor.read()
   }
   const run = {
+    crop: async () => (await import('./crop.js')).processPdf(file, indices, options, progress),
     compress: async () => (await import('./compress.js')).compressPages(file, Number(options.quality)),
     annotate: async () => (await import('./annotate.js')).annotate(file, indices, options),
     ocr: async () => (await import('./ocr.js')).searchablePdf(file, indices, options.language, progress),
