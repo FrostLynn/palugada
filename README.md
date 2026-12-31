@@ -1,4 +1,4 @@
-# Palugada
+# <img src="public/logo.svg" width="36" height="36" alt="" align="absmiddle"> Palugada
 
 ## AI Disclosure
 
@@ -15,6 +15,8 @@ Two features use models running on your local server. OCR uses Tesseract.js to r
 Palugada brings everyday tools together so you can finish a small task without searching across several websites.
 
 Palugada runs on your computer. Choose **PDF Tools** to work with documents or **Image Tools** to edit images. Use the controls in the upper right to switch between Indonesian and English or choose a light or dark theme. Your browser saves both preferences in `localStorage`.
+
+![Palugada home with PDF Tools and Image Tools](docs/screenshots/home-en.png)
 
 [Installation](#installation) · [PDF Tools](#pdf-tools) · [Image Tools](#image-tools) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure)
 
@@ -51,6 +53,8 @@ Then open [127.0.0.1:3001](http://127.0.0.1:3001/).
 ## PDF Tools
 
 Open [PDF Tools](http://127.0.0.1:3000/pdf-tools/), select a category and tool, then drag files into the upload area or click **Choose File**. Adjust the settings, process the files, and download the result.
+
+![Manage PDF tools and file upload area](docs/screenshots/pdf-tools-en.png)
 
 ### To PDF
 
@@ -100,6 +104,8 @@ The total input size is limited to **25 MB** per conversion.
 ## Image Tools
 
 Open [Image Tools](http://127.0.0.1:3000/image-tools/) and choose one or more still images in JPG, JPEG, PNG, WebP, or AVIF format. You can switch tools while keeping your images selected.
+
+![Image Tools in dark mode](docs/screenshots/image-tools-en.png)
 
 | Tool | Settings and output |
 | --- | --- |

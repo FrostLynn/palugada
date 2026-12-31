@@ -1,4 +1,4 @@
-# Palugada
+# <img src="public/logo.svg" width="36" height="36" alt="" align="absmiddle"> Palugada
 
 ## AI Disclosure
 
@@ -15,6 +15,8 @@ Dua fitur Palugada menggunakan model yang berjalan di server lokal. OCR memakai 
 Palugada berangkat dari gagasan sederhana. Saat butuh alat untuk menyelesaikan tugas kecil, kita sering harus mencari ke beberapa situs. Palugada ingin menyediakan berbagai alat yang bisa ditemukan dan langsung dipakai dari satu tempat.
 
 Palugada berjalan di komputer kamu. Pilih **PDF Tools** untuk mengolah dokumen atau **Image Tools** untuk mengedit gambar. Menu di kanan atas menyediakan pilihan Bahasa Indonesia dan English serta tema terang dan gelap. Browser menyimpan kedua preferensi ini di `localStorage`.
+
+![Halaman utama Palugada dengan pilihan PDF Tools dan Image Tools](docs/screenshots/home-id.png)
 
 [Instalasi](#instalasi) · [PDF Tools](#pdf-tools) · [Image Tools](#image-tools) · [Privasi](#privasi) · [Pemecahan masalah](#pemecahan-masalah) · [Struktur proyek](#struktur-proyek)
 
@@ -51,6 +53,8 @@ Dengan pengaturan ini, buka [127.0.0.1:3001](http://127.0.0.1:3001/).
 ## PDF Tools
 
 Buka [PDF Tools](http://127.0.0.1:3000/pdf-tools/), pilih kategori dan alat, lalu seret file ke area unggah atau klik **Pilih File**. Atur pilihan, proses, lalu unduh hasilnya.
+
+![Menu Kelola PDF dan area unggah file](docs/screenshots/pdf-tools-id.png)
 
 ### Ke PDF
 
@@ -100,6 +104,8 @@ Ukuran total file per konversi maksimal **25 MB**.
 ## Image Tools
 
 Buka [Image Tools](http://127.0.0.1:3000/image-tools/) dan pilih satu atau beberapa gambar diam berformat JPG, JPEG, PNG, WebP, atau AVIF. Kamu bisa berpindah alat sambil mempertahankan pilihan gambar.
+
+![Image Tools dalam tema gelap](docs/screenshots/image-tools-id.png)
 
 | Alat | Pengaturan dan hasil |
 | --- | --- |
