@@ -26,3 +26,9 @@ Di halaman PDF Tools, pilih **Ke PDF**, **Kelola PDF**, atau **Dari PDF**.
 - **Dari PDF** mengekspor halaman ke JPG, PNG, WebP, TXT, DOCX, XLSX, CSV, atau PPTX. Ekspor Word mempertahankan teks yang bisa diedit. Ekspor tabel memperkirakan kolom dari posisi teks PDF. PowerPoint menampilkan tiap halaman sebagai gambar.
 - Batas pengolahan PDF adalah 25 MB dan 100 halaman. Gabung mendukung hingga 10 file. Gunakan rentang seperti `1-3, 5` atau biarkan kosong untuk memproses semua halaman.
 - Pengolahan PDF dilakukan di browser. Untuk OCR, gambar halaman dikirim ke server lokal dan diproses dalam memori. OCR dan kompresi merender ulang halaman yang diproses. PDF hasil OCR memiliki lapisan teks yang dapat dicari.
+
+## AI Disclosure
+
+Pengembangan Palugada menggunakan bantuan OpenAI Codex untuk merancang antarmuka, menulis dan memperbaiki kode, menguji fitur, serta menyusun dokumentasi.
+
+Dua fitur Palugada menggunakan model yang berjalan di server lokal. OCR memakai Tesseract.js untuk mengenali teks dalam gambar dan PDF hasil pindai. Hapus Latar memakai U²-Net (u2netp) untuk memisahkan objek utama dari latar belakang.
