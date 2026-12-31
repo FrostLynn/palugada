@@ -10,10 +10,17 @@ const modes = {
   convert: ['Ubah Format', 'M3 7h18l-5-5M21 17H3l5 5', format],
   compress: ['Kompres', 'M3 9h6V3M9 9 2 2m19 13h-6v6m0-6 7 7', format + '<label>Kualitas <output>70%</output><input name="quality" type="range" min="1" max="100" value="70"></label>'],
   resize: ['Ubah Ukuran', 'M3 10V3h7M3 3l7 7m11 4v7h-7m7 0-7-7', `
+    <label>Preset<select name="preset">
+      <option value="">Ukuran khusus</option>
+      <option value="400x400">Foto profil · 400 × 400</option>
+      <option value="1080x1080">Feed persegi · 1080 × 1080</option>
+      <option value="1080x1350">Feed potret · 1080 × 1350</option>
+      <option value="1080x1920">Story · 1080 × 1920</option>
+    </select></label>
     <div class="pair"><label>Lebar (px)<input type="number" name="width" min="1" max="16384" required></label>
     <label>Tinggi (px)<input type="number" name="height" min="1" max="16384" required></label></div>
     <label><input type="checkbox" name="lock" checked> Pertahankan rasio</label>
-    <p>Setiap gambar disesuaikan agar muat dalam ukuran ini.</p>`],
+    <p>Preset memotong gambar dari tengah. Ukuran khusus dengan rasio terkunci menyesuaikan gambar agar muat.</p>`],
   crop: ['Potong & Putar', 'M6 2v16h16M2 6h16v16', `
     <p>Seret pada gambar untuk memotong atau isi persentase area.</p>
     <div class="pair">${['Kiri','Atas','Lebar','Tinggi'].map((label,i) => `<label>${label} (%)<input type="number" name="${'xywh'[i]}" min="${i<2?0:1}" max="100" value="${i<2?0:100}" required></label>`).join('')}</div>
@@ -188,7 +195,16 @@ window.ondrop = event => {
 form.oninput = ({target}) => {
   clearResults()
   if (target.type === 'range') target.previousElementSibling.textContent = target.value + '%'
-  if (mode === 'resize' && form.elements.lock.checked && target.valueAsNumber) {
+  if (mode === 'resize' && target.name === 'preset') {
+    if (target.value) {
+      const [width, height] = target.value.split('x')
+      form.elements.width.value = width
+      form.elements.height.value = height
+      form.elements.lock.checked = true
+    }
+  } else if (mode === 'resize') {
+    form.elements.preset.value = ''
+    if (!form.elements.lock.checked || !target.valueAsNumber) return
     const ratio = preview.width / preview.height
     if (target.name === 'width') form.elements.height.value = Math.max(1, Math.round(target.valueAsNumber / ratio))
     if (target.name === 'height') form.elements.width.value = Math.max(1, Math.round(target.valueAsNumber * ratio))

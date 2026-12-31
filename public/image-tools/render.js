@@ -87,6 +87,14 @@ export async function render(file, mode, options) {
     if (mode === 'resize') {
       const w = Number(options.width)
       const h = Number(options.height)
+      if (options.preset) {
+        ctx = surface(w, h)
+        const scale = Math.max(w / width, h / height)
+        const scaledWidth = width * scale
+        const scaledHeight = height * scale
+        ctx.drawImage(image, (w - scaledWidth) / 2, (h - scaledHeight) / 2, scaledWidth, scaledHeight)
+        return png(ctx)
+      }
       if (options.lock) {
         const ratio = Math.min(w / width, h / height)
         ctx = surface(width * ratio, height * ratio)
