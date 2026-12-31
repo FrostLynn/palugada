@@ -8,7 +8,7 @@
 .pdf-destinations button { padding: 9px 17px }
 .pdf-destinations [aria-pressed=true] { background: #ffdb46 }
 #pdf-edit-tools { grid-template-columns: repeat(3, 1fr) }
-#pdf-export-tools { grid-template-columns: repeat(5, 1fr) }
+#pdf-export-tools { grid-template-columns: repeat(3, 1fr) }
 #pdf-export-tools button { font-size: 16px }
 #pdf-form { text-align: left }
 #pdf-info { margin: 18px 0 }
@@ -18,7 +18,6 @@
 #page-stack:empty, #pdf-filenames:empty { display: none }
 @media (max-width: 900px) {
   #pdf-edit-tools, #pdf-export-tools { grid-template-columns: repeat(2, 1fr) }
-  #pdf-export-tools button:last-child { grid-column: 1 / -1 }
   #pdf-edit-tools button, #pdf-export-tools button { font-size: min(3.5vw, 15px); padding-inline: 4px }
 }
 #clear-pdf { padding: 8px 12px }
@@ -52,4 +51,30 @@
 @media (max-width: 550px) {
   .pdf-destinations button { font-size: 13px; padding: 8px 10px }
   #pdf-drop.loaded .primary { font-size: 15px; padding: 10px 16px }
+}
+#pdf-options [data-editor] { width: 100%; min-width: 0; display: grid; gap: 14px; overflow-wrap: anywhere }
+[data-editor] button { padding: 8px 16px; justify-self: start }
+[data-editor] textarea, #pdf-options textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #131217;
+  border-radius: 8px;
+  font: inherit;
+}
+.pdf-stage, .signature-pad {
+  display: block;
+  max-width: 100%;
+  background: white;
+  outline: 2px solid #131217;
+  margin: 3px auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pdf-stage { max-height: 75vh }
+.signature-pad { width: min(100%, 460px) }
+#pdf-process:disabled { cursor: wait }
+@media (min-width: 901px) {
+  #pdf-edit-tools { grid-template-columns: repeat(4, 1fr) }
+  #pdf-edit-tools button { font-size: 15px; padding: 14px 5px }
 }

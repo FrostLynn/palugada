@@ -67,7 +67,7 @@ function clearResult() {
 
 function setBusy(value) {
   busy = value
-  for (const control of document.querySelectorAll('#pdf-workspace button, #pdf-workspace input, #pdf-workspace select, [data-group]')) {
+  for (const control of document.querySelectorAll('#pdf-workspace button, #pdf-workspace input, #pdf-workspace select, #pdf-workspace textarea, [data-group]')) {
     control.disabled = value
   }
   if (!value) {
@@ -170,6 +170,14 @@ export function setMode(next, pageEntries) {
   action.disabled = !files.length
   clearResult()
   showPages()
+  const editor = $('#pdf-options [data-editor]')
+  if (editor && files.length) {
+    const file = files[0]
+    const module = editor.dataset.editor === 'form' ? import('./fill.js') : import('./placement.js')
+    module.then(tool => tool.mount(editor, file, clearResult)).catch(error => {
+      if (editor.isConnected) message(error.message, true)
+    })
+  }
 }
 
 async function addFiles(list) {
@@ -223,6 +231,11 @@ async function process(options) {
     const { composePages, separatePages } = await import('./pages.js')
     if (mode === 'split' && options.split === 'separate') return separatePages(selected)
     return { blob: await pdfBlob(await composePages(selected)), extension: 'pdf' }
+  }
+  const editor = $('#pdf-options [data-editor]')
+  if (editor) {
+    if (!editor.read) throw new Error('Tunggu hingga editor selesai dimuat.')
+    options.edit = editor.read()
   }
   const run = {
     compress: async () => (await import('./compress.js')).compressPages(file, Number(options.quality)),
