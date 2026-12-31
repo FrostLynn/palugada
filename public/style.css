@@ -45,7 +45,7 @@ header {
   gap: 18px;
 }
 .brand { margin-right: auto; font-weight: 800; font-size: 26px; letter-spacing: -.04em }
-.brand svg, .star, .folder { stroke: #131217; stroke-width: 3 }
+.star, .folder { stroke: #131217; stroke-width: 3 }
 button, .primary {
   background: white;
   font: inherit;
@@ -143,7 +143,7 @@ li { margin-bottom: 14px }
 @media(max-width: 550px) {
   header { gap: 10px; padding: 12px 4% }
   .brand { font-size: 19px; gap: 4px }
-  .brand svg { width: 34px }
+  .brand img { width: 34px }
   header button { padding: 0 8px; font-size: 12px; min-height: 36px }
   #theme { width: 36px }
   #help svg { display: none }
