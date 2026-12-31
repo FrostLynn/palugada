@@ -1,16 +1,26 @@
 # Palugada
 
-> Apa lu mau, gua ada.
+## AI Disclosure
 
-Palugada berangkat dari gagasan sederhana. Saat butuh alat untuk menyelesaikan tugas kecil, kita sering harus mencari ke beberapa situs. Palugada ingin menyediakan berbagai alat yang bisa ditemukan dan langsung dipakai dari satu tempat.
+The project uses OpenAI Codex to help design the interface, write and debug code, test features, and prepare documentation.
 
-Palugada berjalan di komputer kamu. Pilih **PDF Tools** untuk mengolah dokumen atau **Image Tools** untuk mengedit gambar. Menu di kanan atas menyediakan pilihan Bahasa Indonesia dan English serta tema terang dan gelap. Browser menyimpan kedua preferensi ini di `localStorage`.
+Two features use models running on your local server. OCR uses Tesseract.js to recognize text in images and scanned PDFs. Remove Background uses U²-Net (u2netp) to separate the main subject from the background.
 
-[Instalasi](#instalasi) · [PDF Tools](#pdf-tools) · [Image Tools](#image-tools) · [Privasi](#privasi) · [Pemecahan masalah](#pemecahan-masalah) · [AI Disclosure](#ai-disclosure)
+**English** · [Bahasa Indonesia](README.id.md)
 
-## Instalasi
+## About Palugada
 
-Siapkan Git, Node.js 22.13.0 atau lebih baru, dan npm. Untuk mengonversi Word, PowerPoint, atau Excel ke PDF, pasang juga LibreOffice. Pastikan perintah `soffice --version` dapat dijalankan dari terminal yang sama dengan server.
+> Apa lu mau, gua ada. — You need it, we’ve got it.
+
+Palugada brings everyday tools together so you can finish a small task without searching across several websites.
+
+Palugada runs on your computer. Choose **PDF Tools** to work with documents or **Image Tools** to edit images. Use the controls in the upper right to switch between Indonesian and English or choose a light or dark theme. Your browser saves both preferences in `localStorage`.
+
+[Installation](#installation) · [PDF Tools](#pdf-tools) · [Image Tools](#image-tools) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure)
+
+## Installation
+
+Install Git, Node.js 22.13.0 or later, and npm. To convert Word, PowerPoint, or Excel files to PDF, install LibreOffice and check that `soffice --version` works in the terminal you use to start the server.
 
 ```sh
 git clone https://github.com/FrostLynn/palugada.git
@@ -19,123 +29,117 @@ npm ci
 npm start
 ```
 
-Buka [Palugada](http://127.0.0.1:3000/) di browser. Biarkan terminal tetap berjalan selama menggunakan aplikasi. Tekan `Ctrl+C` untuk menghentikan server.
+Open [Palugada](http://127.0.0.1:3000/) in your browser. Keep the terminal running while you use the app. Press `Ctrl+C` to stop the server.
 
-### Konfigurasi
+### Configuration
 
-Server mendengarkan koneksi di `127.0.0.1`. Atur variabel berikut di terminal sebelum menjalankan aplikasi jika diperlukan.
+The server listens on `127.0.0.1`. You can set these environment variables in your terminal before starting the app.
 
-| Variabel | Nilai bawaan | Kegunaan |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `PORT` | `3000` | Port server lokal |
-| `SOFFICE` | `soffice` | Perintah atau jalur lengkap ke executable LibreOffice |
+| `PORT` | `3000` | Local server port |
+| `SOFFICE` | `soffice` | Command or full path to the LibreOffice executable |
 
-Contoh di macOS dengan LibreOffice terpasang di folder Applications dan port 3001.
+For example, on macOS with LibreOffice installed in Applications, run the following command to use port 3001.
 
 ```sh
 SOFFICE="/Applications/LibreOffice.app/Contents/MacOS/soffice" PORT=3001 npm start
 ```
 
-Dengan pengaturan ini, buka [127.0.0.1:3001](http://127.0.0.1:3001/).
+Then open [127.0.0.1:3001](http://127.0.0.1:3001/).
 
 ## PDF Tools
 
-Buka [PDF Tools](http://127.0.0.1:3000/pdf-tools/), pilih kategori dan alat, lalu seret file ke area unggah atau klik **Pilih File**. Atur pilihan, proses, lalu unduh hasilnya.
+Open [PDF Tools](http://127.0.0.1:3000/pdf-tools/), select a category and tool, then drag files into the upload area or click **Choose File**. Adjust the settings, process the files, and download the result.
 
-### Ke PDF
+### To PDF
 
-| Sumber | Hasil |
+| Input | Output |
 | --- | --- |
-| Word (.doc, .docx), PowerPoint (.ppt, .pptx), Excel (.xls, .xlsx) | Satu dokumen dikonversi oleh LibreOffice menjadi satu PDF. |
-| JPG, JPEG, PNG, WebP | Satu atau beberapa gambar menjadi satu PDF sesuai urutan file. Tiap gambar menempati satu halaman dengan latar putih dan sisi terpanjang maksimal 4.096 piksel. |
+| Word (.doc, .docx), PowerPoint (.ppt, .pptx), Excel (.xls, .xlsx) | LibreOffice converts one document at a time to PDF. |
+| JPG, JPEG, PNG, WebP | Combine images into one PDF in file order. Each image gets its own page with a white background and a maximum of 4,096 pixels on the longest side. |
 
-Ukuran total file per konversi maksimal **25 MB**.
+The total input size is limited to **25 MB** per conversion.
 
-### Kelola PDF
+### Manage PDF
 
-| Alat | Cara pakai |
+| Tool | How to use it |
 | --- | --- |
-| Gabung PDF | Pilih minimal dua PDF, atur urutan halaman dengan panah, lalu centang halaman yang ingin disimpan. |
-| Pisah & Ekstrak | Simpan halaman terpilih dalam satu PDF atau pecah menjadi file per halaman. Beberapa file dikemas dalam ZIP. |
-| Atur Halaman | Geser atau putar halaman pada pratinjau. Hilangkan centang untuk mengeluarkan halaman dari hasil. |
-| Kompres | Atur kualitas untuk memperkecil hasil scan. Halaman diubah menjadi gambar sehingga teks dan tautan kehilangan fungsi interaktifnya. |
-| Watermark & Nomor | Tambahkan teks atau logo di tengah halaman, atur opasitas, dan pilih nomor awal untuk penomoran di bagian bawah. |
-| OCR PDF | Pilih bahasa Indonesia atau Inggris untuk menambahkan lapisan teks yang dapat dicari pada halaman hasil pindai. |
-| Crop Halaman | Seret kotak untuk menentukan area tampilan. Potongan terakhir dapat diterapkan ke seluruh halaman. |
-| Sensor Permanen | Tutup area sensitif dengan kotak hitam. Aplikasi membuat PDF baru dari gambar semua halaman sehingga teks asli tidak dapat disalin. |
-| Bookmark | Masukkan satu nomor halaman dan judul per baris, misalnya `1 Pendahuluan` dan `3 Daftar harga`. |
-| Tanda Tangan | Gambar atau unggah tanda tangan visual, lalu seret kotak untuk menentukan posisi dan ukurannya. |
-| Isi Formulir | Isi kolom teks, kotak centang, dan pilihan pada formulir AcroForm. Kolom tetap dapat diedit setelah diunduh. |
-| Bandingkan PDF | Pilih PDF kedua untuk membuat laporan berdampingan. Warna merah menandai perbedaan visual pada nomor halaman yang sama. |
+| Merge PDFs | Select at least two PDFs, use the arrows to reorder pages, and check the pages to keep. |
+| Split & Extract | Save selected pages together or as individual PDFs. Multiple files are bundled in a ZIP archive. |
+| Organize Pages | Move or rotate pages in the preview. Uncheck a page to exclude it from the output. |
+| Compress | Adjust the image quality to reduce the size of scans. Each page becomes an image, so text selection and interactive links are lost. |
+| Watermark & Number | Add centered text or a logo, adjust opacity, and choose the starting number for page numbering at the bottom. |
+| OCR PDF | Select Indonesian or English to add searchable text to scanned pages. |
+| Crop Pages | Drag a box around the area to keep. You can apply the last crop to every page. |
+| Redact | Draw black boxes over sensitive information. Palugada creates a new PDF from images of all pages, removing the original text layer. |
+| Bookmarks | Enter one page number and title per line, such as `1 Introduction` and `3 Price list`. |
+| Sign PDF | Draw or upload a visual signature, then drag a box to set its position and size. |
+| Fill Form | Fill in text fields, checkboxes, and choices in an AcroForm. The fields remain editable after download. |
+| Compare PDFs | Select a second PDF to produce a side-by-side report. Red highlights visual differences between pages with the same number. |
 
-**Crop hanya menyembunyikan bagian di luar area tampilan.** Untuk menghapus informasi sensitif dari hasil ekspor, gunakan **Sensor Permanen** dan periksa kembali semua halaman hasilnya.
+**Cropping only hides content outside the visible area.** To remove sensitive information from an export, use **Redact** and review every page of the result.
 
-### Dari PDF
+### From PDF
 
-| Alat | Format dan karakteristik hasil |
+| Tool | Output |
 | --- | --- |
-| Gambar | JPG, PNG, atau WebP per halaman, dengan pilihan sisi terpanjang 1.200, 2.000, atau 3.000 piksel. |
-| Ekstrak Gambar | Foto dan ilustrasi raster yang tertanam di PDF disimpan sebagai JPEG atau PNG. |
-| Teks (TXT) | Teks disusun mengikuti perkiraan urutan baca. Aktifkan OCR untuk halaman tanpa teks. |
-| Word | DOCX berisi teks yang dapat diedit. Tata letak dapat berubah. OCR tersedia untuk halaman tanpa teks. |
-| Excel / CSV | Kolom diperkirakan dari posisi teks yang dapat disalin. Excel menggunakan satu lembar per halaman yang memiliki tabel terdeteksi. Periksa kembali tabel kompleks. |
-| PowerPoint | PPTX dengan satu gambar halaman per slide. |
+| Images | Export each page as JPG, PNG, or WebP. Choose 1,200, 2,000, or 3,000 pixels for the longest side. |
+| Extract Images | Save embedded photos and raster illustrations as JPEG or PNG. |
+| Text (TXT) | Extract text in approximate reading order. Enable OCR for pages without a text layer. |
+| Word | Export editable text to DOCX. Layout may change. OCR is available for pages without text. |
+| Excel / CSV | Detect columns from the positions of selectable text. Excel creates one sheet per page with detected tables. Check complex tables for errors. |
+| PowerPoint | Export a PPTX presentation with one page image per slide. |
 
-### Pemilihan dan batas halaman
+### Page selection and limits
 
-- Pada alat yang menyediakan kolom **Halaman**, ketik `1-3, 5` untuk memilih halaman 1, 2, 3, dan 5. Kosongkan kolom untuk memilih semua halaman.
-- **Kelola PDF** dan **Dari PDF** menerima maksimal 25 MB dan 100 halaman. **Gabung PDF** menerapkan batas tersebut pada gabungan hingga 10 file. **Bandingkan PDF** menerapkannya per dokumen.
-- Logo watermark dan gambar tanda tangan masing-masing dibatasi hingga 10 MB.
+- Where a **Pages** field is available, enter `1-3, 5` to select pages 1, 2, 3, and 5. Leave it blank to include all pages.
+- **Manage PDF** and **From PDF** accept up to 25 MB and 100 pages. **Merge PDFs** applies these limits across up to 10 files combined. **Compare PDFs** applies them to each document separately.
+- Watermark logos and signature images are limited to 10 MB each.
 
 ## Image Tools
 
-Buka [Image Tools](http://127.0.0.1:3000/image-tools/) dan pilih satu atau beberapa gambar diam berformat JPG, JPEG, PNG, WebP, atau AVIF. Kamu bisa berpindah alat sambil mempertahankan pilihan gambar.
+Open [Image Tools](http://127.0.0.1:3000/image-tools/) and choose one or more still images in JPG, JPEG, PNG, WebP, or AVIF format. You can switch tools while keeping your images selected.
 
-| Alat | Pengaturan dan hasil |
+| Tool | Settings and output |
 | --- | --- |
-| Ubah Format | Konversi ke JPG, PNG, WebP, atau AVIF. |
-| Kompres | Pilih format hasil dan kualitas dari 1 sampai 100. Bandingkan ukuran sebelum dan sesudah proses. |
-| Ubah Ukuran | Tentukan lebar dan tinggi dengan opsi kunci rasio, atau gunakan preset foto profil, feed, dan story yang memotong dari tengah. |
-| Potong & Putar | Seret area potong atau masukkan persentase, putar dalam kelipatan 90°, dan balik gambar secara horizontal atau vertikal. |
-| Watermark | Gunakan teks atau logo, lalu atur posisi, ukuran, warna teks, dan opasitas. |
-| Gabungkan | Susun gambar secara vertikal, horizontal, atau dalam grid. Atur jarak antargambar. |
-| Pilih Warna | Ketuk atau seret penunjuk pada gambar untuk membaca nilai HEX dan RGB. |
-| Hapus Metadata | Simpan ulang gambar dalam format asal untuk menghapus EXIF, termasuk lokasi GPS dan informasi kamera. |
-| Hapus Latar | Pisahkan objek utama secara otomatis dan unduh PNG transparan. |
-| Baca Teks | Kenali teks bahasa Indonesia atau Inggris dan unduh hasilnya sebagai TXT. |
+| Convert | Convert images to JPG, PNG, WebP, or AVIF. |
+| Compress | Choose the output format and a quality level from 1 to 100. Compare the original and processed file sizes. |
+| Resize | Set the width and height with an optional aspect ratio lock, or use center-cropped presets for profile photos, posts, and stories. |
+| Crop & Rotate | Drag a crop area or enter percentages, rotate in 90° steps, and flip horizontally or vertically. |
+| Watermark | Add text or a logo and adjust the position, size, text color, and opacity. |
+| Combine | Arrange images vertically, horizontally, or in a grid. Set the spacing between images. |
+| Color Picker | Tap or drag on an image to read HEX and RGB values. |
+| Strip Metadata | Save an image in its original format with EXIF data removed, including GPS coordinates and camera details. |
+| Remove Background | Isolate the main subject automatically and download a transparent PNG. |
+| Read Text | Recognize Indonesian or English text and download it as a TXT file. |
 
-Pilih hingga **20 gambar** dengan ukuran total maksimal **25 MB** dan resolusi maksimal **40 megapiksel per gambar**. Pengaturan berlaku untuk semua gambar yang dipilih. Jika ada beberapa hasil, unduh satu per satu atau pilih **Unduh Semua (ZIP)**.
+Select up to **20 images** totaling **25 MB**, with a maximum of **40 megapixels per image**. Settings apply to all selected images. Download multiple results individually or choose **Download All (ZIP)**.
 
-## Privasi
+## Privacy
 
-| Lokasi pemrosesan | Operasi |
+| Where files are processed | Operations |
 | --- | --- |
-| Browser | Gambar ke PDF, pengelolaan dan ekspor PDF di luar tahap OCR, ubah ukuran, potong, putar, watermark gambar, gabung gambar, dan pilih warna. |
-| Server lokal di memori | Konversi dan kompresi gambar, hapus metadata, hapus latar, serta OCR. Untuk OCR PDF, browser mengirim gambar halaman yang perlu dikenali. |
-| Server lokal di direktori sementara | LibreOffice mengonversi dokumen Office dengan profil terpisah untuk setiap permintaan. Server menghapus direktori kerja setelah pemrosesan selesai atau gagal. |
+| Browser | Image-to-PDF conversion, PDF editing and export except OCR, image resizing, cropping, rotation, watermarking, combining images, and color picking. |
+| Local server memory | Image conversion and compression, metadata removal, background removal, and OCR. For PDF OCR, the browser sends images of the pages that need recognition. |
+| Local server temporary directory | LibreOffice converts Office documents with a separate profile for each request. The server removes the working directory after each successful or failed conversion. |
 
-## Pemecahan masalah
+## Troubleshooting
 
-| Kendala | Langkah yang bisa dicoba |
+| Issue | What to try |
 | --- | --- |
-| Port sudah digunakan (`EADDRINUSE`) | Jalankan dengan port lain melalui `PORT`, lalu buka alamat yang tercetak di terminal. |
-| LibreOffice belum tersedia | Periksa `soffice --version` atau atur `SOFFICE` sesuai lokasi instalasi. |
-| Konversi Office gagal | Pastikan dokumen bisa dibuka tanpa kata sandi. Konversi memiliki batas waktu 90 detik. |
-| PDF hasil scan menghasilkan teks kosong | Aktifkan OCR dan pilih bahasa yang sesuai dengan dokumen. |
-| Hasil kompresi PDF lebih besar | Turunkan kualitas. Aplikasi hanya menyediakan unduhan jika ukuran hasil lebih kecil. |
+| Port already in use (`EADDRINUSE`) | Set `PORT` to another available port and open the address printed in the terminal. |
+| LibreOffice unavailable | Run `soffice --version` or set `SOFFICE` to the executable path. |
+| Office conversion fails | Check that the document opens without a password. Conversions time out after 90 seconds. |
+| A scanned PDF produces empty text | Enable OCR and select the language used in the document. |
+| The compressed PDF is larger | Lower the quality setting. Palugada offers a download only when the output is smaller. |
 
-## Struktur proyek
+## Project structure
 
-| Lokasi | Isi |
+| Path | Contents |
 | --- | --- |
-| [server.js](server.js) | Server Express, penyajian aset, dan konversi Office melalui LibreOffice. |
-| [image-api.js](image-api.js) | Pemrosesan gambar dengan Sharp, OCR, dan penghapusan latar. |
-| [public/](public/) | Katalog alat, tema, pilihan bahasa, dan konversi ke PDF. |
-| [public/pdf-tools/](public/pdf-tools/) | Pratinjau, editor, dan ekspor PDF menggunakan PDF.js dan pdf-lib. |
-| [public/image-tools/](public/image-tools/) | Antarmuka pengolahan gambar dan operasi Canvas di browser. |
-
-## AI Disclosure
-
-Pengembangan Palugada menggunakan bantuan OpenAI Codex untuk merancang antarmuka, menulis dan memperbaiki kode, menguji fitur, serta menyusun dokumentasi.
-
-Dua fitur Palugada menggunakan model yang berjalan di server lokal. OCR memakai Tesseract.js untuk mengenali teks dalam gambar dan PDF hasil pindai. Hapus Latar memakai U²-Net (u2netp) untuk memisahkan objek utama dari latar belakang.
+| [server.js](server.js) | Express server, static assets, and Office conversion using LibreOffice. |
+| [image-api.js](image-api.js) | Image processing with Sharp, OCR, and background removal. |
+| [public/](public/) | Tool catalog, themes, language controls, and conversion to PDF. |
+| [public/pdf-tools/](public/pdf-tools/) | PDF previews, editing, and export using PDF.js and pdf-lib. |
+| [public/image-tools/](public/image-tools/) | Image editing interface and browser-based Canvas operations. |
