@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/logo.svg">
+  <title>PDF Tools · Palugada</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/common.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <img src="/logo.svg" width="46" height="46" alt="">Palugada
+    </a>
+    <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14m0 3v.1"/></svg>Cara Pakai</button>
+    <button id="theme" aria-label="Mode gelap" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+    </button>
+  </header>
+  <main class="converter">
+    <a class="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Semua tools</a>
+    <h1>PDF <span>Tools</span>
+      <svg class="star" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffda42" d="M25 3Q33 28 60 21Q36 33 43 60Q31 36 4 44Q30 31 25 3Z"/></svg>
+      <svg class="rays" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22 11 4m5 24 22-15M21 39l19-1"/></svg>
+    </h1>
+    <p class="intro">Ubah dokumen dan gambar jadi PDF dengan mudah.</p>
+    <div id="tools" role="group" aria-label="Pilih alat"></div>
+    <section>
+      <div id="drop">
+        <svg class="folder" viewBox="0 0 160 112" aria-hidden="true">
+          <path fill="#ffbd37" d="M35 92 26 29Q25 22 32 22l30-3 13 11 45-4q6 0 6 7l7 56Z"/>
+          <g transform="rotate(10 88 49)">
+            <path fill="white" d="M59 10h43l17 16v58H59Z"/>
+            <path fill="#bda5ff" d="M102 10v16h17"/>
+            <path d="M72 35h31M72 44h23"/>
+          </g>
+          <path fill="#181618" d="M38 99 35 60l103-6-7 42Z"/>
+          <path fill="#ffdc48" d="M35 95 31 56q0-5 6-5l94-5q7 0 5 7l-9 39q-1 4-7 4l-79 4q-6 0-6-5Z"/>
+          <path stroke-width="4" d="M82 85V62m-10 11 10-11 10 11"/>
+          <path d="M12 32 5 28m12-6-6-10M143 82l9 5m-7-15 9-1"/>
+          <path fill="#bc9aff" d="M139 7q1 12 12 14-11 1-13 13-1-11-12-13 11-2 13-14ZM16 67q1 10 10 11-9 2-10 11-2-10-11-11 9-2 11-11Z"/>
+        </svg>
+        <h2 id="prompt"></h2>
+        <p id="formats"></p>
+        <input type="file" hidden id="file">
+        <button class="primary" id="choose">
+          <svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>Pilih File
+        </button>
+        <div id="selection" hidden>
+          <button class="primary" id="convert">Konversi ke PDF</button>
+          <a class="primary" id="download" hidden>Unduh PDF</a>
+          <button id="reset">Pilih ulang</button>
+        </div>
+        <div role="alert" id="error"></div>
+      </div>
+    </section>
+    <p class="note"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg><span id="privacy"></span></p>
+  </main>
+  <dialog>
+    <h2>Cara Pakai</h2>
+    <ol>
+      <li>Pilih jenis file yang ingin diubah.</li>
+      <li>Seret file ke area unggah atau klik <b>Pilih File</b>. Untuk gambar, pilih beberapa sekaligus agar tiap gambar menjadi satu halaman sesuai urutan file.</li>
+      <li>Klik <b>Konversi ke PDF</b>, lalu <b>Unduh PDF</b>.</li>
+    </ol>
+    <form method="dialog"><button class="primary">Tutup</button></form>
+  </dialog>
+</body>
+</html>

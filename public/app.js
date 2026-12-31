@@ -124,6 +124,4 @@ drop.ondrop = event => {
   drop.classList.remove('over')
   select(event.dataTransfer.files)
 }
-$('#help').onclick = () => $('dialog').showModal()
-$('#theme').onclick = () => $('#theme').setAttribute('aria-pressed', document.body.classList.toggle('dark'))
 reset(formats[0])

@@ -159,3 +159,54 @@ li { margin-bottom: 14px }
 @media(prefers-reduced-motion: reduce) {
   button, .primary { transition: none }
 }
+
+.brand, .back, .tool { color: inherit; text-decoration: none }
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-bottom: 14px;
+  font-weight: 800;
+}
+.back:hover { text-decoration: underline }
+.back svg, .tool .primary svg { width: 22px; height: 22px }
+.converter { padding-top: 22px }
+.catalog { max-width: 768px; padding-top: clamp(54px, 10vh, 112px) }
+.catalog .intro { font-size: 21px; margin-bottom: 46px }
+.tool {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  text-align: left;
+  background: var(--surface);
+  border: var(--edge);
+  border-radius: 18px;
+  box-shadow: 7px 7px #131217;
+  overflow: hidden;
+}
+.art {
+  display: grid;
+  place-items: center;
+  background: #d2b5ff;
+  border-right: var(--edge);
+}
+.art svg { width: 85%; stroke: #131217; stroke-width: 4 }
+.details { padding: clamp(26px,4vw,44px) }
+.details h2 { font-size: 40px; line-height: 1.2 }
+.details p { margin: 12px 0 26px; font-size: 18px }
+.tool .primary { width: fit-content; padding: 11px 22px; gap: 18px }
+.tool:hover .primary { transform: translate(-2px,-2px); box-shadow: 6px 6px #131217 }
+.tool:active .primary { transform: translate(3px,3px); box-shadow: 1px 1px #131217 }
+dialog p { margin: 16px 0 22px }
+@media (max-width: 620px) {
+  .catalog { max-width: 410px; padding-top: 42px }
+  .catalog .intro { font-size: 17px; margin-bottom: 28px }
+  .tool { grid-template-columns: 1fr }
+  .art { border-right: none; border-bottom: var(--edge) }
+  .art svg { width: 188px }
+  .details { padding: 24px 24px 28px }
+  .details h2 { font-size: 30px }
+  .details p { font-size: 16px; margin: 8px 0 20px }
+  .tool .primary { width: 100%; font-size: 16px }
+  .back { font-size: 14px; margin-bottom: 20px }
+}
