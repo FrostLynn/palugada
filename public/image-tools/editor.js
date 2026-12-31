@@ -56,6 +56,10 @@ function clearResults() {
   $('#error').textContent = ''
 }
 
+function processLabel() {
+  return files.length > 1 && mode !== 'merge' ? 'Proses Semua' : 'Proses Gambar'
+}
+
 function chooseMode(key) {
   mode = key
   clearResults()
@@ -63,7 +67,7 @@ function chooseMode(key) {
   $('#title').textContent = modes[key][0]
   $('#controls').innerHTML = modes[key][2]
   $('#process').hidden = key === 'picker'
-  $('#process').textContent = files.length > 1 && mode !== 'merge' ? 'Proses Semua' : 'Proses Gambar'
+  $('#process').textContent = processLabel()
   $('#box').hidden = mode !== 'crop'
   $('#privacy').textContent = ['resize','crop','watermark','merge','picker'].includes(key)
     ? 'Gambar diproses di browser kamu.' : 'Gambar diproses di memori server lokal.'
@@ -259,7 +263,7 @@ form.onsubmit = async event => {
   clearResults()
   const options = Object.fromEntries(new FormData(form))
   const button = $('#process')
-  const label = button.textContent
+  const label = processLabel()
   lock(true)
   try {
     if (mode === 'crop' && (+options.x + +options.w > 100 || +options.y + +options.h > 100)) {

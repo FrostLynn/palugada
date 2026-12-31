@@ -1,3 +1,5 @@
+import './language.js'
+
 const theme = document.querySelector('#theme')
 
 function applyTheme(dark) {
