@@ -48,8 +48,12 @@ function clearResult() {
 
 function setBusy(value) {
   busy = value
-  for (const control of document.querySelectorAll('#pdf-workspace button, #pdf-workspace input, #pdf-workspace select')) {
+  for (const control of document.querySelectorAll('#pdf-workspace button, #pdf-workspace input, #pdf-workspace select, [data-group]')) {
     control.disabled = value
+  }
+  if (!value) {
+    stack.querySelector('li:first-child [data-action=left]')?.setAttribute('disabled', '')
+    stack.querySelector('li:last-child [data-action=right]')?.setAttribute('disabled', '')
   }
   action.disabled = value || !files.length
 }
@@ -114,16 +118,18 @@ function showPages() {
   }
 }
 
-function setMode(next) {
+function fileEntries(file) {
+  return Array.from({ length: file.pdf.numPages }, (_, index) => ({ file, index, rotation: 0, keep: true }))
+}
+
+export function setMode(next, pageEntries) {
   const changingSourceCount = next !== 'merge' && files.length > 1
   mode = next
   if (changingSourceCount) {
     files.slice(1).forEach(file => file.task.destroy())
     files = files.slice(0, 1)
   }
-  entries = files.flatMap(file => Array.from({ length: file.pdf.numPages }, (_, index) => ({
-    file, index, rotation: 0, keep: true
-  })))
+  entries = pageEntries ?? files.flatMap(fileEntries)
   const [name, info, controls, group] = modes[mode]
   $('#pdf-task').textContent = name
   $('#pdf-info').textContent = info
@@ -137,7 +143,6 @@ function setMode(next) {
   for (const button of document.querySelectorAll('[data-group]')) button.setAttribute('aria-pressed', button.dataset.group === group)
   $('#pdf-edit-tools').hidden = group !== 'edit'
   $('#pdf-export-tools').hidden = group !== 'export'
-  for (const button of stack.querySelectorAll('button')) button.disabled = false
   action.disabled = !files.length
   clearResult()
   showPages()
@@ -171,20 +176,13 @@ async function addFiles(list) {
     if (combined.reduce((sum, file) => sum + file.pdf.numPages, 0) > 100) throw new Error('Pilih maksimal 100 halaman.')
     files = combined
     if (mode !== 'merge') for (const file of previous) await file.task.destroy()
-    setMode(mode)
+    setMode(mode, mode === 'merge' ? [...entries, ...next.flatMap(fileEntries)] : undefined)
   } catch (error) {
     for (const file of next) await file.task.destroy()
     message(error.message, true)
   } finally {
     input.value = ''
     setBusy(false)
-    for (const [i, card] of Array.from(stack.children).entries()) {
-      const buttons = card.querySelectorAll('button')
-      if (buttons.length) {
-        buttons[0].disabled = i === 0
-        buttons[1].disabled = i === entries.length - 1
-      }
-    }
   }
 }
 
@@ -227,10 +225,10 @@ for (const [key, [label, , , group]] of Object.entries(modes)) {
   $('#pdf-' + group + '-tools').append(button)
 }
 
-for (const button of document.querySelectorAll('[data-group]')) {
-  button.onclick = () => {
-    if (button.getAttribute('aria-pressed') !== 'true') setMode(button.dataset.group === 'edit' ? 'merge' : 'image')
-  }
+export function selectGroup(group) {
+  if (modes[mode][3] === group) {
+    for (const button of document.querySelectorAll('[data-group]')) button.setAttribute('aria-pressed', button.dataset.group === group)
+  } else setMode(group === 'edit' ? 'merge' : 'image')
 }
 $('#upload-pdf').onclick = () => input.click()
 input.onchange = () => addFiles(input.files)
@@ -262,13 +260,5 @@ form.onsubmit = async event => {
     message(error.message, true)
   } finally {
     setBusy(false)
-    for (const [i, card] of Array.from(stack.children).entries()) {
-      const buttons = card.querySelectorAll('button')
-      if (buttons.length) {
-        buttons[0].disabled = i === 0
-        buttons[1].disabled = i === entries.length - 1
-      }
-    }
   }
 }
-setMode(mode)
