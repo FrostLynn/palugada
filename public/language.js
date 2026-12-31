@@ -1,9 +1,19 @@
 import { english } from './english.js'
 
-const switcher = document.createElement('button')
+const picker = document.createElement('div')
+picker.className = 'language-picker'
+picker.translate = false
+const switcher = document.createElement('select')
 switcher.id = 'language'
-switcher.type = 'button'
-document.querySelector('#theme').before(switcher)
+for (const [code, name] of [['id', 'Bahasa Indonesia'], ['en', 'English']]) {
+  const option = new Option(name, code)
+  option.lang = code
+  switcher.add(option)
+}
+const caption = document.createElement('span')
+caption.setAttribute('aria-hidden', 'true')
+picker.append(switcher, caption)
+document.querySelector('#theme').before(picker)
 
 const dynamic = [
   [/^Seret & lepas file gambar di sini$/, 'Drag & drop images here'],
@@ -66,9 +76,9 @@ function update(node) {
 
 function applyLanguage(language) {
   document.documentElement.lang = language
-  switcher.textContent = language === 'en' ? 'ID' : 'EN'
-  switcher.title = language === 'en' ? 'Bahasa Indonesia' : 'English'
-  switcher.setAttribute('aria-label', switcher.title)
+  switcher.value = language
+  switcher.setAttribute('aria-label', language === 'en' ? 'Language' : 'Bahasa')
+  caption.textContent = language.toUpperCase()
   localize(document.querySelector('title'))
   localize(document.body)
 }
@@ -81,8 +91,8 @@ function restore() {
   }
 }
 
-switcher.onclick = () => {
-  const language = document.documentElement.lang === 'en' ? 'id' : 'en'
+switcher.onchange = () => {
+  const language = switcher.value
   applyLanguage(language)
   try {
     localStorage.setItem('language', language)
