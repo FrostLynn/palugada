@@ -1,0 +1,11 @@
+# File sistem operasi
+.DS_Store
+Thumbs.db
+
+# Konfigurasi environment lokal
+.env
+.env.*
+!.env.example
+
+# Log
+*.log
