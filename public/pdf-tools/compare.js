@@ -1,3 +1,4 @@
+import { t } from '../language.js'
 import { PDFDocument, openPdf, renderPage, pdfBlob, toImage } from './document.js'
 
 async function drawVersion(pdf, index, left, ctx) {
@@ -46,9 +47,9 @@ export async function processPdf(file, _, { second }, progress) {
       const page = result.addPage([1100, 590])
       page.drawImage(image, { width: 1100, height: 550 })
       const detail = i >= file.pdf.numPages ? 'Ditambahkan' : i >= other.numPages ? 'Dihapus' : changed ? 'Berubah' : 'Serupa'
-      page.drawText('Halaman ' + (i + 1) + ' / Awal', { x: 16, y: 564, size: 15 })
+      page.drawText(t('Halaman ') + (i + 1) + t(' / Awal'), { x: 16, y: 564, size: 15 })
       const summary = resized ? 'Ukuran halaman berubah' : detail
-      page.drawText('Versi kedua / ' + summary, { x: 566, y: 564, size: 15 })
+      page.drawText(t('Versi kedua / ') + t(summary), { x: 566, y: 564, size: 15 })
     }
     return pdfBlob(result)
   } finally {

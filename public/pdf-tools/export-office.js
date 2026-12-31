@@ -1,3 +1,4 @@
+import { t } from '../language.js'
 import { renderPage } from './document.js'
 import { extractLines, pageRows } from './text.js'
 
@@ -85,7 +86,7 @@ export async function exportTables(file, indices, { tableFormat }, progress) {
   }
   await loadScript('excel')
   const workbook = new window.ExcelJS.Workbook()
-  for (const { index, rows } of pages) workbook.addWorksheet('Halaman ' + (index + 1)).addRows(rows)
+  for (const { index, rows } of pages) workbook.addWorksheet(t('Halaman ') + (index + 1)).addRows(rows)
   return new Blob([await workbook.xlsx.writeBuffer()], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   })
