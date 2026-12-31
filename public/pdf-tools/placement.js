@@ -18,6 +18,7 @@ export async function mount(root, file, invalidate) {
   const canvas = root.querySelector('canvas')
   const context = canvas.getContext('2d')
   const count = root.querySelector('span')
+  const signature = mode === 'sign' ? createSignature(root, invalidate) : null
   const boxes = []
   let background
   let start
@@ -26,7 +27,8 @@ export async function mount(root, file, invalidate) {
   function paint(draft) {
     if (!background) return
     context.drawImage(background, 0, 0)
-    const selected = boxes.filter(box => box.index === picker.selectedIndex)
+    const current = boxes.filter(box => box.index === picker.selectedIndex)
+    const selected = mode === 'crop' ? current.slice(-1) : current
     count.textContent = selected.length + ' area di halaman ini · ' + boxes.length + ' total'
     if (draft) selected.push(draft)
     for (const box of selected) {
@@ -84,7 +86,7 @@ export async function mount(root, file, invalidate) {
     start = null
     paint()
   }
-  root.querySelector('button').onclick = () => {
+  root.lastElementChild.onclick = () => {
     const index = boxes.findLastIndex(box => box.index === picker.selectedIndex)
     if (index >= 0) boxes.splice(index, 1)
     invalidate()
@@ -94,6 +96,49 @@ export async function mount(root, file, invalidate) {
   await display()
   root.read = () => {
     if (!boxes.length) throw new Error('Seret kotak pada pratinjau terlebih dahulu.')
+    if (signature) return { boxes: boxes.slice(), signature: signature() }
     return mode === 'crop' ? boxes.filter((box, i) => boxes.findLastIndex(other => other.index === box.index) === i) : boxes.slice()
+  }
+}
+
+function createSignature(root, invalidate) {
+  const panel = document.createElement('div')
+  panel.innerHTML = '<label>Unggah tanda tangan atau gambar di bawah ini<input type="file" accept="image/png,image/jpeg,image/webp" name="signature"></label><canvas class="signature-pad" width="800" height="260"></canvas><button type="button">Bersihkan tanda tangan</button>'
+  root.prepend(panel)
+  const pad = panel.querySelector('canvas')
+  const input = panel.querySelector('input')
+  const ctx = pad.getContext('2d')
+  ctx.lineWidth = 5
+  ctx.lineCap = 'round'
+  let drawing = false
+  let signed = false
+  pad.onpointerdown = event => {
+    if (!event.isPrimary || input.disabled) return
+    drawing = true
+    pad.setPointerCapture(event.pointerId)
+    const { x, y } = position(pad, event)
+    ctx.beginPath()
+    ctx.moveTo(x * pad.width, y * pad.height)
+  }
+  pad.onpointermove = event => {
+    if (!drawing || !event.isPrimary) return
+    input.value = ''
+    const { x, y } = position(pad, event)
+    ctx.lineTo(x * pad.width, y * pad.height)
+    ctx.stroke()
+    signed = true
+    invalidate()
+  }
+  pad.onlostpointercapture = () => { drawing = false }
+  panel.querySelector('button').onclick = () => {
+    ctx.clearRect(0, 0, pad.width, pad.height)
+    input.value = ''
+    signed = false
+    invalidate()
+  }
+  return () => {
+    if (input.files.length) return input.files[0]
+    if (!signed) throw new Error('Gambar atau unggah tanda tangan terlebih dahulu.')
+    return pad
   }
 }
