@@ -1,0 +1,47 @@
+.pdf-destinations, .pdf-modes, .pdf-upload, .page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.pdf-destinations { margin: 28px 0 22px }
+.pdf-destinations button, .pdf-modes button { padding: 9px 17px }
+.pdf-destinations [aria-pressed=true] { background: #ffdb46 }
+.pdf-modes { margin-bottom: 22px }
+.pdf-modes button { background: #ece1ff; font-size: 14px }
+.pdf-modes [aria-pressed=true] { background: #bda1ff; text-decoration: underline; text-underline-offset: 4px }
+.pdf-panel { text-align: left; padding: clamp(16px, 4vw, 32px) }
+#pdf-info { margin: 8px 0 20px }
+#pdf-drop { border: 2px dashed currentColor; border-radius: 10px; padding: 20px; text-align: center }
+#clear-pdf { padding: 8px 12px }
+#pdf-filenames { overflow-wrap: anywhere; margin-top: 12px }
+#pdf-options { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 18px 0 }
+#pdf-options label { flex: 1 1 220px; max-width: 100%; font-size: 14px }
+#pdf-options input:not([type=checkbox]), #pdf-options select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font: inherit;
+  border: 2px solid #131217;
+  border-radius: 8px;
+  padding: 9px;
+  color: #131217;
+  background: white;
+}
+#page-stack { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,155px),1fr)); gap: 14px }
+#page-stack li { margin: 0; border: 2px solid currentColor; border-radius: 9px; overflow: hidden }
+.pdf-thumb { display: grid; place-items: center; background: #ddd3ed; aspect-ratio: 1; overflow: hidden }
+.pdf-thumb img { max-width: 74%; max-height: 74%; object-fit: contain }
+.pdf-thumb img:not([src]) { visibility: hidden }
+.check-page { display: flex; align-items: flex-start; gap: 4px; font-size: 12px; padding: 8px; overflow-wrap: anywhere }
+.page-actions { gap: 6px; padding: 0 6px 10px }
+.page-actions button { padding: 3px 6px; font-size: 12px; border-width: 2px; box-shadow: 2px 2px #131217 }
+.page-actions button:disabled { opacity: .5; cursor: default }
+#pdf-status:not(:empty) { margin-top: 16px }
+#pdf-status.problem { color: #bd1933 }
+.dark #pdf-status.problem { color: #ffb9c3 }
+#pdf-download { width: fit-content; margin-top: 12px }
+@media (max-width: 550px) {
+  .pdf-destinations button, .pdf-modes button { font-size: 13px; padding: 8px 10px }
+  .pdf-panel .primary { font-size: 15px; padding: 10px 16px }
+}
