@@ -32,12 +32,14 @@ async function removeBackground(image) {
   return sharp(rgba, { raw: { width, height, channels: 4 } }).png().toBuffer()
 }
 
-async function readText(image, language) {
+async function recognize(image, language, searchable = false) {
   const { code, langPath } = language === 'eng' ? eng : ind
   const worker = await createWorker(code, 1, { langPath, cacheMethod: 'none', errorHandler: () => {} })
   try {
-    const { data } = await worker.recognize(await image.flatten({ background: 'white' }).png().toBuffer())
-    return data.text.trim()
+    const { data } = await worker.recognize(
+      await image.flatten({ background: 'white' }).png().toBuffer(), {}, { pdf: searchable, text: !searchable }
+    )
+    return searchable ? Buffer.from(data.pdf) : data.text.trim()
   } finally {
     await worker.terminate()
   }
@@ -54,8 +56,11 @@ router.post('/:operation', express.raw({ type: 'application/octet-stream', limit
     const { format: source } = await image.metadata()
     if (!['jpeg', 'png', 'webp', 'heif'].includes(source)) return res.sendStatus(415)
     if (operation === 'ocr') {
-      const text = await readText(image, language)
+      const text = await recognize(image, language)
       return res.type('txt').send(text)
+    }
+    if (operation === 'searchable-pdf') {
+      return res.type('pdf').send(await recognize(image, language, true))
     }
     if (operation === 'background') return res.type('png').send(await removeBackground(image))
     if (!['convert', 'compress', 'metadata'].includes(operation)) return res.sendStatus(404)
