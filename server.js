@@ -1,3 +1,4 @@
+import imageApi from './image-api.js'
 import express from 'express'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -14,6 +15,7 @@ const legacy = Buffer.from('d0cf11e0a1b11ae1', 'hex')
 const zip = Buffer.from('504b0304', 'hex')
 
 app.use(express.static('public'))
+app.use('/api/image', imageApi)
 app.get('/font.woff2', (_, res) => res.sendFile(resolve(
   'node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2'
 )))
