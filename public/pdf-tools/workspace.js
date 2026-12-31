@@ -23,6 +23,7 @@ const modes = {
   redact: ['Sensor Permanen', 'Seret kotak hitam di atas informasi sensitif. Periksa semua halaman. Seluruh PDF hasil berupa gambar tanpa teks yang bisa disalin.', '<div data-editor="redact"></div>', 'edit'],
   bookmark: ['Bookmark', 'Tambahkan satu penanda per baris dengan nomor halaman diikuti judul.', '<label>Halaman dan judul<textarea name="marks" required rows="5" placeholder="1 Pendahuluan&#10;3 Daftar harga"></textarea></label>', 'edit'],
   sign: ['Tanda Tangan', 'Gambar atau unggah tanda tangan visual, lalu seret kotak pada halaman untuk mengatur posisi dan ukurannya.', '<div data-editor="sign"></div>', 'edit'],
+  fill: ['Isi Formulir', 'Isi kolom interaktif yang tersedia. Formulir tetap dapat diedit setelah diunduh.', '<div data-editor="form"></div>', 'edit'],
   image: ['Gambar', 'Simpan satu gambar per halaman. Beberapa gambar dikemas dalam ZIP.', range + '<label>Format <select name="format"><option>png</option><option>jpg</option><option>webp</option></select></label><label>Sisi terpanjang <select name="resolution"><option value="1200">1.200 px</option><option value="2000" selected>2.000 px</option><option value="3000">3.000 px</option></select></label>', 'export'],
   text: ['Teks (TXT)', 'Ekspor teks dengan urutan baca perkiraan.', range + optionalOcr, 'export'],
   word: ['Word', 'Ekspor teks yang bisa diedit. Tata letak PDF bisa berubah.', range + optionalOcr, 'export'],
@@ -41,6 +42,7 @@ const icons = {
   redact: { color: '#ffab87', symbol: '<path stroke-width="5" d="M10 19h12M10 27h8"/>' },
   bookmark: { color: '#ffdf58', symbol: '<path d="M10 15h12v15l-6-5-6 5z"/>' },
   sign: { color: '#d2b5ff', symbol: '<path d="M8 28q10-21 9-11t7 5M9 31h14"/>' },
+  fill: { color: '#94c6ff', symbol: '<path d="m9 21 5 6 9-12"/>' },
   image: { color: '#d2b5ff', images: true },
   text: { color: '#ffdf58', letter: 'T' },
   word: { color: '#94c6ff', letter: 'W' },
@@ -246,6 +248,7 @@ async function process(options) {
     options.edit = editor.read()
   }
   const run = {
+    fill: async () => (await import('./fill.js')).processPdf(file, indices, options, progress),
     sign: async () => (await import('./sign.js')).processPdf(file, indices, options, progress),
     bookmark: async () => (await import('./bookmark.js')).processPdf(file, indices, options, progress),
     redact: async () => (await import('./redact.js')).processPdf(file, indices, options, progress),
