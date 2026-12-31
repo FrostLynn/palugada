@@ -1,3 +1,5 @@
+import { toolButton } from './pdf-tools/tool-button.js'
+
 const formats = [
   { name: 'Word', extensions: ['doc', 'docx'], color: '#94c6ff', letter: 'W' },
   { name: 'PPT', extensions: ['ppt', 'pptx'], color: '#ffab87', letter: 'P' },
@@ -12,15 +14,7 @@ let files = []
 let busy = false
 
 for (const format of formats) {
-  const button = document.createElement('button')
-  button.style.setProperty('--tab', format.color)
-  const symbol = format.images
-    ? '<circle cx="11" cy="16" r="2"/><path d="M4 29l8-7 4 3 6-6 6 7"/>'
-    : `<text x="16" y="28" text-anchor="middle" fill="black" stroke="none" font-size="16">${format.letter}</text>`
-  button.innerHTML = `<svg viewBox="0 0 32 38" aria-hidden="true">
-    <path fill="white" d="M4 2h15l9 9v25H4Z"/><path fill="${format.color}" d="M19 2v9h9"/> ${symbol}
-    </svg>${format.name} ke PDF
-    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12l4 4 8-8"/></svg>`
+  const button = toolButton(format.name + ' ke PDF', format)
   button.onclick = () => {
     if (current !== format) reset(format)
   }

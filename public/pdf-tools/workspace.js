@@ -1,3 +1,4 @@
+import { toolButton } from './tool-button.js'
 import { openPdf, parsePages, renderPage, pdfBlob } from './document.js'
 
 const $ = selector => document.querySelector(selector)
@@ -24,6 +25,24 @@ const modes = {
   table: ['Excel / CSV', 'Ambil baris dan kolom dari posisi teks di PDF. Periksa kembali hasil tabel kompleks.', range + '<label>Format <select name="tableFormat"><option value="xlsx">Excel (XLSX)</option><option value="csv">CSV</option></select></label>', 'export'],
   slides: ['PowerPoint', 'Setiap halaman menjadi satu slide berisi gambar.', range, 'export']
 }
+
+const icons = {
+  merge: { color: '#94c6ff', symbol: '<path d="M16 15v14m-7-7h14"/>' },
+  split: { color: '#ffab87', symbol: '<path d="M8 22h2m5 0h2m5 0h2"/>' },
+  organize: { color: '#8ee3af', symbol: '<path d="M11 28V15l-4 4m4-4 4 4m6-4v13l-4-4m4 4 4-4"/>' },
+  compress: { color: '#d2b5ff', symbol: '<path d="m9 15 5 5m0-5v5H9m14 9-5-5m0 5v-5h5"/>' },
+  annotate: { color: '#ffdf58', letter: '#' },
+  ocr: { color: '#94c6ff', symbol: '<path d="M9 19v-4h4m6 0h4v4m0 6v4h-4m-6 0H9v-4m4-3h6"/>' },
+  image: { color: '#d2b5ff', images: true },
+  text: { color: '#ffdf58', letter: 'T' },
+  word: { color: '#94c6ff', letter: 'W' },
+  table: { color: '#8ee3af', letter: 'X' },
+  slides: { color: '#ffab87', letter: 'P' }
+}
+
+$('#pdf-drop').prepend($('#drop .folder').cloneNode(true))
+$('#upload-pdf').prepend($('#choose svg').cloneNode(true))
+$('#pdf-note').prepend($('.note svg').cloneNode(true))
 
 let mode = 'merge'
 let files = []
@@ -131,10 +150,15 @@ export function setMode(next, pageEntries) {
   }
   entries = pageEntries ?? files.flatMap(fileEntries)
   const [name, info, controls, group] = modes[mode]
-  $('#pdf-task').textContent = name
+  $('#pdf-task').textContent = files.length ? name : mode === 'merge'
+    ? 'Seret & lepas 2 PDF atau lebih' : 'Seret & lepas file PDF di sini'
+  $('#pdf-drop').classList.toggle('loaded', files.length > 0)
+  $('#pdf-info').hidden = !files.length
+  $('#pdf-note span').textContent = ['ocr', 'text', 'word'].includes(mode)
+    ? 'OCR memproses gambar halaman di server lokal.' : 'PDF diproses di browser kamu.'
   $('#pdf-info').textContent = info
   $('#pdf-options').innerHTML = controls
-  $('#upload-pdf').textContent = mode === 'merge' && files.length ? 'Tambah PDF' : 'Pilih PDF'
+  $('#upload-pdf span').textContent = mode === 'merge' && files.length ? 'Tambah PDF' : 'Pilih File'
   $('#clear-pdf').hidden = !files.length
   $('#pdf-filenames').textContent = files.map(file => file.name + ' (' + file.pdf.numPages + ' hal.)').join(', ')
   $('#pdf-settings').hidden = !files.length
@@ -217,10 +241,9 @@ async function process(options) {
 }
 
 for (const [key, [label, , , group]] of Object.entries(modes)) {
-  const button = document.createElement('button')
+  const button = toolButton(label, icons[key])
   button.type = 'button'
   button.dataset.mode = key
-  button.textContent = label
   button.onclick = () => { if (mode !== key) setMode(key) }
   $('#pdf-' + group + '-tools').append(button)
 }
@@ -238,8 +261,17 @@ $('#clear-pdf').onclick = () => {
   setMode(mode)
   $('#upload-pdf').focus()
 }
-$('#pdf-drop').ondragover = event => { event.preventDefault() }
-$('#pdf-drop').ondrop = event => { event.preventDefault(); addFiles(event.dataTransfer.files) }
+const drop = $('#pdf-drop')
+drop.ondragover = event => {
+  event.preventDefault()
+  drop.classList.toggle('over', !busy)
+}
+drop.ondragleave = () => drop.classList.remove('over')
+drop.ondrop = event => {
+  event.preventDefault()
+  drop.classList.remove('over')
+  addFiles(event.dataTransfer.files)
+}
 form.oninput = clearResult
 form.onsubmit = async event => {
   event.preventDefault()

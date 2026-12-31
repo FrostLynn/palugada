@@ -33,7 +33,7 @@
       <button type="button" data-group="export" aria-pressed="false">Dari PDF</button>
     </nav>
     <div id="office-panel">
-    <div id="tools" role="group" aria-label="Pilih alat"></div>
+    <div id="tools" class="pdf-tools-grid" role="group" aria-label="Pilih alat"></div>
     <section>
       <div id="drop">
         <svg class="folder" viewBox="0 0 160 112" aria-hidden="true">
@@ -66,21 +66,22 @@
     <p class="note"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg><span id="privacy"></span></p>
     </div>
     <div id="pdf-workspace" hidden>
-      <div id="pdf-edit-tools" class="pdf-modes" role="group" aria-label="Kelola PDF"></div>
-      <div id="pdf-export-tools" class="pdf-modes" role="group" aria-label="Ekspor PDF" hidden></div>
+      <div id="pdf-edit-tools" class="pdf-tools-grid" role="group" aria-label="Kelola PDF"></div>
+      <div id="pdf-export-tools" class="pdf-tools-grid" role="group" aria-label="Ekspor PDF" hidden></div>
       <section class="pdf-panel">
-        <h2 id="pdf-task">Gabung PDF</h2>
-        <p id="pdf-info"></p>
         <div id="pdf-drop">
+          <h2 id="pdf-task"></h2>
+          <p id="pdf-limits">PDF · Maks. 25 MB dan 100 halaman</p>
           <input id="pdf-files" type="file" accept="application/pdf,.pdf" hidden>
           <div class="pdf-upload">
-            <button type="button" class="primary" id="upload-pdf">Pilih PDF</button>
+            <button type="button" class="primary" id="upload-pdf"><span>Pilih File</span></button>
             <button type="button" id="clear-pdf" hidden>Kosongkan</button>
           </div>
           <p id="pdf-filenames"></p>
-          <small>Seret file ke sini · Maks. 25 MB dan 100 halaman</small>
+
         </div>
         <form id="pdf-form">
+          <p id="pdf-info"></p>
           <ol id="page-stack" aria-label="Urutan halaman"></ol>
           <div id="pdf-settings" hidden>
             <div id="pdf-options"></div>
@@ -90,6 +91,7 @@
         <p id="pdf-status" role="status"></p>
         <a id="pdf-download" class="primary" hidden>Unduh Hasil</a>
       </section>
+      <p class="note" id="pdf-note"><span></span></p>
     </div>
   </main>
   <dialog>

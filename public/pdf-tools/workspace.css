@@ -1,18 +1,26 @@
-.pdf-destinations, .pdf-modes, .pdf-upload, .page-actions {
+.pdf-destinations, .pdf-upload, .page-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
 .pdf-destinations { margin: 28px 0 22px }
-.pdf-destinations button, .pdf-modes button { padding: 9px 17px }
+.pdf-destinations button { padding: 9px 17px }
 .pdf-destinations [aria-pressed=true] { background: #ffdb46 }
-.pdf-modes { margin-bottom: 22px }
-.pdf-modes button { background: #d2b5ff; font-size: 14px }
-.pdf-modes [aria-pressed=true] { background: #bda1ff; text-decoration: underline; text-underline-offset: 4px }
-.pdf-panel { text-align: left; padding: clamp(16px, 4vw, 32px) }
-#pdf-info { margin: 8px 0 20px }
-#pdf-drop { border: 2px dashed currentColor; border-radius: 10px; padding: 20px; text-align: center }
+#pdf-edit-tools { grid-template-columns: repeat(3, 1fr) }
+#pdf-export-tools { grid-template-columns: repeat(5, 1fr) }
+#pdf-export-tools button { font-size: 16px }
+#pdf-form { text-align: left }
+#pdf-info { margin: 18px 0 }
+#pdf-drop.loaded { padding: 16px }
+#pdf-drop.loaded .folder, #pdf-drop.loaded #pdf-limits { display: none }
+#pdf-drop.loaded h2 { margin-bottom: 12px }
+#page-stack:empty, #pdf-filenames:empty { display: none }
+@media (max-width: 900px) {
+  #pdf-edit-tools, #pdf-export-tools { grid-template-columns: repeat(2, 1fr) }
+  #pdf-export-tools button:last-child { grid-column: 1 / -1 }
+  #pdf-edit-tools button, #pdf-export-tools button { font-size: min(3.5vw, 15px); padding-inline: 4px }
+}
 #clear-pdf { padding: 8px 12px }
 #pdf-filenames { overflow-wrap: anywhere; margin-top: 12px }
 #pdf-options { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 18px 0 }
@@ -42,6 +50,6 @@
 .dark #pdf-status.problem { color: #ffb9c3 }
 #pdf-download { width: fit-content; margin-top: 12px }
 @media (max-width: 550px) {
-  .pdf-destinations button, .pdf-modes button { font-size: 13px; padding: 8px 10px }
-  .pdf-panel .primary { font-size: 15px; padding: 10px 16px }
+  .pdf-destinations button { font-size: 13px; padding: 8px 10px }
+  #pdf-drop.loaded .primary { font-size: 15px; padding: 10px 16px }
 }

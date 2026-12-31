@@ -91,11 +91,11 @@ h1 svg { position: absolute; width: .64em }
 .star { right: 105%; top: 30%; stroke-width: 4 }
 .rays { left: 102%; top: -16%; stroke-width: 4 }
 .intro { margin: 24px 0 36px; font-size: 18px }
-#tools { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px }
-#tools button { position: relative; padding: 20px 0; font-size: 17px; background: var(--tab) }
-#tools svg { width: 32px; height: 37px }
-#tools [aria-pressed=true] { box-shadow: 5px 5px #131217 }
-#tools .check {
+.pdf-tools-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 28px }
+.pdf-tools-grid button { position: relative; padding: 20px 0; font-size: 17px; background: var(--tab) }
+.pdf-tools-grid svg { width: 32px; height: 37px }
+.pdf-tools-grid [aria-pressed=true] { box-shadow: 5px 5px #131217 }
+.pdf-tools-grid .check {
   position: absolute;
   width: 26px;
   height: 26px;
@@ -114,16 +114,16 @@ section, dialog {
   box-shadow: 7px 7px #131217;
   padding: 18px;
 }
-#drop {
+:is(#drop, #pdf-drop) {
   border: 2px dashed currentColor;
   border-radius: 10px;
   padding: clamp(26px,4vh,46px) 14px;
   overflow-wrap: anywhere;
 }
-#drop.over { background: #bda1ff55 }
+:is(#drop, #pdf-drop).over { background: #bda1ff55 }
 .folder { width: 146px; margin-bottom: 8px }
 h2 { font-size: 26px; letter-spacing: -.03em; font-weight: 800 }
-#formats { margin: 5px 0 24px; font-size: 15px; opacity: .8; white-space: pre-line }
+:is(#formats, #pdf-limits) { margin: 5px 0 24px; font-size: 15px; opacity: .8; white-space: pre-line }
 .primary { background: #ffdb46; padding: 13px 32px; font-size: 18px }
 #choose { margin: auto }
 #selection { flex-wrap: wrap; gap: 18px }
@@ -136,9 +136,9 @@ dialog::backdrop { background: #14102088 }
 ol { padding-left: 22px }
 li { margin-bottom: 14px }
 @media(max-width: 800px) {
-  #tools { grid-template-columns: repeat(2,1fr); gap: 14px }
-  #tools button { padding: 13px 0; font-size: 15px; gap: 6px }
-  #tools svg { width: 25px; height: 30px }
+  .pdf-tools-grid { grid-template-columns: repeat(2,1fr); gap: 14px }
+  .pdf-tools-grid button { padding: 13px 0; font-size: 15px; gap: 6px }
+  .pdf-tools-grid svg { width: 25px; height: 30px }
 }
 @media(max-width: 550px) {
   header { gap: 10px; padding: 12px 4% }
@@ -149,11 +149,11 @@ li { margin-bottom: 14px }
   #help svg { display: none }
   h1 { font-size: 12vw }
   .intro { font-size: 15px; margin: 19px auto 26px; max-width: 290px }
-  #tools button { font-size: 3.55vw }
+  .pdf-tools-grid button { font-size: 3.55vw }
   section { padding: 10px }
   .folder { width: 110px }
   h2 { font-size: 20px }
-  #formats, .note { font-size: 13px }
+  :is(#formats, #pdf-limits), .note { font-size: 13px }
   .note { text-align: left }
 }
 @media(prefers-reduced-motion: reduce) {
