@@ -2,9 +2,10 @@ import { PDFDocument, openPdf, renderPage, pdfBlob, toImage } from './document.j
 
 async function drawVersion(pdf, index, left, ctx) {
   if (index >= pdf.numPages) return
-  const { canvas } = await renderPage(pdf, index, 1100)
+  const { canvas, width, height } = await renderPage(pdf, index, 1100)
   ctx.drawImage(canvas, left, 0)
   canvas.width = 0
+  return [width, height]
 }
 
 export async function processPdf(file, _, { second }, progress) {
@@ -22,13 +23,18 @@ export async function processPdf(file, _, { second }, progress) {
       progress(i)
       ctx.fillStyle = '#dcd8ce'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      await drawVersion(file.pdf, i, 0, ctx)
-      await drawVersion(other, i, 1100, ctx)
+      const before = await drawVersion(file.pdf, i, 0, ctx)
+      const after = await drawVersion(other, i, 1100, ctx)
+      const resized = before && after && before.some((n, axis) => Math.abs(n - after[axis]) > .01)
       const first = ctx.getImageData(0, 0, 1100, 1100)
       const next = ctx.getImageData(1100, 0, 1100, 1100)
       let changed = false
       for (let j = 0; j < next.data.length; j += 4) {
-        const delta = Math.max(...[0, 1, 2].map(c => Math.abs(first.data[j + c] - next.data[j + c])))
+        const delta = Math.max(
+          Math.abs(first.data[j] - next.data[j]),
+          Math.abs(first.data[j + 1] - next.data[j + 1]),
+          Math.abs(first.data[j + 2] - next.data[j + 2])
+        )
         if (delta <= 20) continue
         changed = true
         next.data[j] = 255
@@ -41,7 +47,8 @@ export async function processPdf(file, _, { second }, progress) {
       page.drawImage(image, { width: 1100, height: 550 })
       const detail = i >= file.pdf.numPages ? 'Ditambahkan' : i >= other.numPages ? 'Dihapus' : changed ? 'Berubah' : 'Serupa'
       page.drawText('Halaman ' + (i + 1) + ' / Awal', { x: 16, y: 564, size: 15 })
-      page.drawText('Versi kedua / ' + detail, { x: 566, y: 564, size: 15 })
+      const summary = resized ? 'Ukuran halaman berubah' : detail
+      page.drawText('Versi kedua / ' + summary, { x: 566, y: 564, size: 15 })
     }
     return pdfBlob(result)
   } finally {
