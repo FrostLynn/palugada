@@ -1,0 +1,274 @@
+import { openPdf, parsePages, renderPage, pdfBlob } from './document.js'
+
+const $ = selector => document.querySelector(selector)
+const form = $('#pdf-form')
+const input = $('#pdf-files')
+const stack = $('#page-stack')
+const status = $('#pdf-status')
+const result = $('#pdf-download')
+const action = $('#pdf-process')
+const range = '<label>Halaman <input name="pages" placeholder="Semua halaman, atau 1-3, 5"></label>'
+const languageOptions = '<option value="ind">Indonesia</option><option value="eng">Inggris</option>'
+const language = '<label>Bahasa OCR <select name="language">' + languageOptions + '</select></label>'
+const optionalOcr = '<label>OCR untuk halaman tanpa teks <select name="language"><option value="">Mati</option>' + languageOptions + '</select></label>'
+const modes = {
+  merge: ['Gabung PDF', 'Tambahkan beberapa PDF. Susun halaman sebelum menggabungkan.', '', 'edit'],
+  split: ['Pisah & Ekstrak', 'Pilih halaman yang ingin disimpan.', range + '<label>Cara menyimpan <select name="split"><option value="extract">Gabung pilihan ke satu PDF</option><option value="separate">Satu file per halaman (ZIP jika lebih dari satu)</option></select></label>', 'edit'],
+  organize: ['Atur Halaman', 'Gunakan panah untuk menyusun, Putar untuk rotasi, atau centang halaman yang ingin disimpan.', '', 'edit'],
+  compress: ['Kompres', 'Cocok untuk hasil scan. Halaman dijadikan gambar sehingga teks dan tautan interaktif ikut diratakan.', '<label>Kualitas (1–100) <input type="number" name="quality" min="1" max="100" value="62" required></label>', 'edit'],
+  annotate: ['Watermark & Nomor', 'Tambahkan watermark di tengah halaman atau nomor di bagian bawah.', range + '<label>Teks watermark <input name="text" maxlength="120"></label><label>Logo pengganti teks <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label><label>Opasitas watermark <input type="number" name="opacity" min="1" max="100" value="25" required></label><label><input name="number" type="checkbox" checked> Tambahkan nomor halaman</label><label>Mulai dari <input name="start" type="number" min="1" max="99999" value="1" required></label>', 'edit'],
+  ocr: ['OCR PDF', 'Tambahkan lapisan teks yang bisa dicari ke halaman hasil scan.', range + language, 'edit'],
+  image: ['Gambar', 'Simpan satu gambar per halaman. Beberapa gambar dikemas dalam ZIP.', range + '<label>Format <select name="format"><option>png</option><option>jpg</option><option>webp</option></select></label><label>Sisi terpanjang <select name="resolution"><option value="1200">1.200 px</option><option value="2000" selected>2.000 px</option><option value="3000">3.000 px</option></select></label>', 'export'],
+  text: ['Teks (TXT)', 'Ekspor teks dengan urutan baca perkiraan.', range + optionalOcr, 'export'],
+  word: ['Word', 'Ekspor teks yang bisa diedit. Tata letak PDF bisa berubah.', range + optionalOcr, 'export'],
+  table: ['Excel / CSV', 'Ambil baris dan kolom dari posisi teks di PDF. Periksa kembali hasil tabel kompleks.', range + '<label>Format <select name="tableFormat"><option value="xlsx">Excel (XLSX)</option><option value="csv">CSV</option></select></label>', 'export'],
+  slides: ['PowerPoint', 'Setiap halaman menjadi satu slide berisi gambar.', range, 'export']
+}
+
+let mode = 'merge'
+let files = []
+let entries = []
+let busy = false
+let url
+const editPages = () => ['merge', 'organize', 'split'].includes(mode)
+const thumbnails = new WeakMap()
+
+function message(text = '', error = false) {
+  status.textContent = text
+  status.classList.toggle('problem', error)
+}
+
+function clearResult() {
+  if (url) URL.revokeObjectURL(url)
+  url = null
+  result.hidden = true
+  result.removeAttribute('href')
+  message()
+}
+
+function setBusy(value) {
+  busy = value
+  for (const control of document.querySelectorAll('#pdf-workspace button, #pdf-workspace input, #pdf-workspace select')) {
+    control.disabled = value
+  }
+  action.disabled = value || !files.length
+}
+
+function thumbnail(entry) {
+  if (!thumbnails.has(entry)) {
+    thumbnails.set(entry, renderPage(entry.file.pdf, entry.index, 176).then(({ canvas }) => {
+      return canvas.toDataURL('image/png')
+    }).catch(() => ''))
+  }
+  return thumbnails.get(entry)
+}
+
+function showPages() {
+  stack.hidden = !editPages()
+  stack.replaceChildren()
+  if (!editPages()) return
+  for (const [position, entry] of entries.entries()) {
+    const card = document.createElement('li')
+    const label = document.createElement('label')
+    label.className = 'check-page'
+    const check = document.createElement('input')
+    check.type = 'checkbox'
+    check.checked = entry.keep
+    check.onchange = () => { entry.keep = check.checked }
+    const number = document.createElement('span')
+    number.textContent = entry.file.name + ' · Hal. ' + (entry.index + 1)
+    label.append(check, number)
+    const frame = document.createElement('div')
+    frame.className = 'pdf-thumb'
+    const image = document.createElement('img')
+    image.alt = ''
+    image.style.transform = 'rotate(' + entry.rotation + 'deg)'
+    frame.append(image)
+    thumbnail(entry).then(src => { if (src) image.src = src })
+    card.append(frame, label)
+    if (mode !== 'split') {
+      const controls = document.createElement('div')
+      controls.className = 'page-actions'
+      for (const [text, type] of [['←', 'left'], ['→', 'right'], ['Putar', 'rotate']]) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = text
+        button.dataset.action = type
+        button.setAttribute('aria-label', { left: 'Geser halaman ke kiri', right: 'Geser halaman ke kanan', rotate: 'Putar halaman 90 derajat' }[type])
+        const next = position + (type === 'left' ? -1 : 1)
+        button.disabled = type !== 'rotate' && (next < 0 || next >= entries.length)
+        button.onclick = () => {
+          if (type === 'rotate') entry.rotation = (entry.rotation + 90) % 360
+          else [entries[position], entries[next]] = [entries[next], entry]
+          clearResult()
+          showPages()
+          const target = stack.children[type === 'rotate' ? position : next]
+          const same = target.querySelector('[data-action="' + type + '"]')
+          ;(same.disabled ? target.querySelector('input') : same).focus()
+        }
+        controls.append(button)
+      }
+      card.append(controls)
+    }
+    stack.append(card)
+  }
+}
+
+function setMode(next) {
+  const changingSourceCount = next !== 'merge' && files.length > 1
+  mode = next
+  if (changingSourceCount) {
+    files.slice(1).forEach(file => file.task.destroy())
+    files = files.slice(0, 1)
+  }
+  entries = files.flatMap(file => Array.from({ length: file.pdf.numPages }, (_, index) => ({
+    file, index, rotation: 0, keep: true
+  })))
+  const [name, info, controls, group] = modes[mode]
+  $('#pdf-task').textContent = name
+  $('#pdf-info').textContent = info
+  $('#pdf-options').innerHTML = controls
+  $('#upload-pdf').textContent = mode === 'merge' && files.length ? 'Tambah PDF' : 'Pilih PDF'
+  $('#clear-pdf').hidden = !files.length
+  $('#pdf-filenames').textContent = files.map(file => file.name + ' (' + file.pdf.numPages + ' hal.)').join(', ')
+  $('#pdf-settings').hidden = !files.length
+  input.multiple = mode === 'merge'
+  for (const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed', button.dataset.mode === mode)
+  for (const button of document.querySelectorAll('[data-group]')) button.setAttribute('aria-pressed', button.dataset.group === group)
+  $('#pdf-edit-tools').hidden = group !== 'edit'
+  $('#pdf-export-tools').hidden = group !== 'export'
+  for (const button of stack.querySelectorAll('button')) button.disabled = false
+  action.disabled = !files.length
+  clearResult()
+  showPages()
+}
+
+async function addFiles(list) {
+  if (busy || !list.length) return
+  const previous = files
+  const next = []
+  clearResult()
+  setBusy(true)
+  message('Membuka PDF…')
+  try {
+    if (mode !== 'merge' && list.length !== 1) throw new Error('Pilih satu PDF untuk alat ini.')
+    const existing = mode === 'merge' ? files : []
+    const bytes = existing.reduce((sum, file) => sum + file.data.byteLength, 0)
+    if (list.length + existing.length > 10 || [...list].reduce((sum, file) => sum + file.size, bytes) > 25 * 1024 ** 2) {
+      throw new Error('Batas gabungan adalah 10 file dan 25 MB.')
+    }
+    for (const selected of list) {
+      const data = new Uint8Array(await selected.arrayBuffer())
+      const task = openPdf(data)
+      try {
+        next.push({ name: selected.name, data, task, pdf: await task.promise })
+      } catch {
+        await task.destroy()
+        throw new Error('PDF rusak atau dilindungi kata sandi.')
+      }
+    }
+    const combined = [...existing, ...next]
+    if (combined.reduce((sum, file) => sum + file.pdf.numPages, 0) > 100) throw new Error('Pilih maksimal 100 halaman.')
+    files = combined
+    if (mode !== 'merge') for (const file of previous) await file.task.destroy()
+    setMode(mode)
+  } catch (error) {
+    for (const file of next) await file.task.destroy()
+    message(error.message, true)
+  } finally {
+    input.value = ''
+    setBusy(false)
+    for (const [i, card] of Array.from(stack.children).entries()) {
+      const buttons = card.querySelectorAll('button')
+      if (buttons.length) {
+        buttons[0].disabled = i === 0
+        buttons[1].disabled = i === entries.length - 1
+      }
+    }
+  }
+}
+
+async function process(options) {
+  const file = files[0]
+  const indices = parsePages(options.pages || '', file.pdf.numPages)
+  const progress = index => message('Memproses halaman ' + (index + 1) + '…')
+  if (editPages()) {
+    const selected = mode === 'split' && options.pages.trim()
+      ? indices.map(index => entries.find(entry => entry.index === index)).filter(entry => entry?.keep)
+      : entries.filter(entry => entry.keep)
+    if (!selected.length) throw new Error('Pilih minimal satu halaman.')
+    if (mode === 'merge' && new Set(selected.map(entry => entry.file)).size < 2) throw new Error('Pilih halaman dari minimal dua PDF.')
+    const { composePages, separatePages } = await import('./pages.js')
+    if (mode === 'split' && options.split === 'separate') return separatePages(selected)
+    return { blob: await pdfBlob(await composePages(selected)), extension: 'pdf' }
+  }
+  const run = {
+    compress: async () => (await import('./compress.js')).compressPages(file, Number(options.quality)),
+    annotate: async () => (await import('./annotate.js')).annotate(file, indices, options),
+    ocr: async () => (await import('./ocr.js')).searchablePdf(file, indices, options.language, progress),
+    image: async () => (await import('./export-images.js')).exportImages(file, indices, options, progress),
+    text: async () => (await import('./text.js')).exportText(file, indices, options, progress),
+    word: async () => (await import('./export-office.js')).exportWord(file, indices, options, progress),
+    table: async () => (await import('./export-office.js')).exportTables(file, indices, options, progress),
+    slides: async () => (await import('./export-office.js')).exportPresentation(file, indices, options, progress)
+  }
+  const output = await run[mode]()
+  return output instanceof Blob ? {
+    blob: output, extension: { text: 'txt', word: 'docx', table: options.tableFormat, slides: 'pptx' }[mode] ?? 'pdf'
+  } : output
+}
+
+for (const [key, [label, , , group]] of Object.entries(modes)) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.dataset.mode = key
+  button.textContent = label
+  button.onclick = () => { if (mode !== key) setMode(key) }
+  $('#pdf-' + group + '-tools').append(button)
+}
+
+for (const button of document.querySelectorAll('[data-group]')) {
+  button.onclick = () => {
+    if (button.getAttribute('aria-pressed') !== 'true') setMode(button.dataset.group === 'edit' ? 'merge' : 'image')
+  }
+}
+$('#upload-pdf').onclick = () => input.click()
+input.onchange = () => addFiles(input.files)
+$('#clear-pdf').onclick = () => {
+  for (const file of files) file.task.destroy()
+  files = []
+  setMode(mode)
+  $('#upload-pdf').focus()
+}
+$('#pdf-drop').ondragover = event => { event.preventDefault() }
+$('#pdf-drop').ondrop = event => { event.preventDefault(); addFiles(event.dataTransfer.files) }
+form.oninput = clearResult
+form.onsubmit = async event => {
+  event.preventDefault()
+  if (busy || !files.length) return
+  clearResult()
+  const options = Object.fromEntries(new FormData(form))
+  setBusy(true)
+  message('Memproses PDF…')
+  try {
+    const { blob, extension } = await process(options)
+    url = URL.createObjectURL(blob)
+    result.href = url
+    result.download = (mode === 'merge' ? 'gabungan' : files[0].name.replace(/\.pdf$/i, '') + '-' + mode) + '.' + extension
+    result.hidden = false
+    message((mode === 'compress' ? Math.ceil(files[0].data.byteLength / 1024) + ' KB → ' : '') + Math.ceil(blob.size / 1024) + ' KB · Siap diunduh')
+    result.focus()
+  } catch (error) {
+    message(error.message, true)
+  } finally {
+    setBusy(false)
+    for (const [i, card] of Array.from(stack.children).entries()) {
+      const buttons = card.querySelectorAll('button')
+      if (buttons.length) {
+        buttons[0].disabled = i === 0
+        buttons[1].disabled = i === entries.length - 1
+      }
+    }
+  }
+}
+setMode(mode)
