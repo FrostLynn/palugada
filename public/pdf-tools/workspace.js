@@ -26,6 +26,7 @@ const modes = {
   fill: ['Isi Formulir', 'Isi kolom interaktif yang tersedia. Formulir tetap dapat diedit setelah diunduh.', '<div data-editor="form"></div>', 'edit'],
   compare: ['Bandingkan PDF', 'Pilih versi kedua. Laporan menampilkan versi awal di kiri dan versi kedua di kanan. Merah menandai perbedaan visual per nomor halaman.', '<label>PDF versi kedua<input type="file" name="second" accept=".pdf,application/pdf" required></label>', 'edit'],
   image: ['Gambar', 'Simpan satu gambar per halaman. Beberapa gambar dikemas dalam ZIP.', range + '<label>Format <select name="format"><option>png</option><option>jpg</option><option>webp</option></select></label><label>Sisi terpanjang <select name="resolution"><option value="1200">1.200 px</option><option value="2000" selected>2.000 px</option><option value="3000">3.000 px</option></select></label>', 'export'],
+  extract: ['Ekstrak Gambar', 'Ambil gambar yang tertanam sebagai JPEG atau PNG. Beberapa gambar disimpan dalam ZIP.', range, 'export'],
   text: ['Teks (TXT)', 'Ekspor teks dengan urutan baca perkiraan.', range + optionalOcr, 'export'],
   word: ['Word', 'Ekspor teks yang bisa diedit. Tata letak PDF bisa berubah.', range + optionalOcr, 'export'],
   table: ['Excel / CSV', 'Ambil baris dan kolom dari posisi teks di PDF. Periksa kembali hasil tabel kompleks.', range + '<label>Format <select name="tableFormat"><option value="xlsx">Excel (XLSX)</option><option value="csv">CSV</option></select></label>', 'export'],
@@ -45,6 +46,7 @@ const icons = {
   sign: { color: '#d2b5ff', symbol: '<path d="M8 28q10-21 9-11t7 5M9 31h14"/>' },
   fill: { color: '#94c6ff', symbol: '<path d="m9 21 5 6 9-12"/>' },
   compare: { color: '#ffab87', symbol: '<path d="M16 15v15m-6-11h3m6 6h3"/>' },
+  extract: { color: '#8ee3af', images: true },
   image: { color: '#d2b5ff', images: true },
   text: { color: '#ffdf58', letter: 'T' },
   word: { color: '#94c6ff', letter: 'W' },
@@ -250,6 +252,7 @@ async function process(options) {
     options.edit = editor.read()
   }
   const run = {
+    extract: async () => (await import('./extract.js')).processPdf(file, indices, options, progress),
     compare: async () => (await import('./compare.js')).processPdf(file, indices, options, progress),
     fill: async () => (await import('./fill.js')).processPdf(file, indices, options, progress),
     sign: async () => (await import('./sign.js')).processPdf(file, indices, options, progress),
