@@ -15,6 +15,16 @@ const legacy = Buffer.from('d0cf11e0a1b11ae1', 'hex')
 const zip = Buffer.from('504b0304', 'hex')
 
 app.use(express.static('public'))
+for (const folder of ['build', 'cmaps', 'standard_fonts', 'wasm', 'iccs', 'image_decoders']) {
+  app.use('/vendor/pdfjs/' + folder, express.static(resolve('node_modules/pdfjs-dist', folder)))
+}
+for (const [name, path] of Object.entries({
+  docx: 'docx/dist/index.iife.js',
+  excel: 'exceljs/dist/exceljs.min.js',
+  pptx: 'pptxgenjs/dist/pptxgen.bundle.js'
+})) {
+  app.get('/vendor/' + name + '.js', (_, res) => res.sendFile(resolve('node_modules', path)))
+}
 app.use('/api/image', imageApi)
 app.get('/font.woff2', (_, res) => res.sendFile(resolve(
   'node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2'
