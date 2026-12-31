@@ -8,7 +8,7 @@
 .pdf-destinations button, .pdf-modes button { padding: 9px 17px }
 .pdf-destinations [aria-pressed=true] { background: #ffdb46 }
 .pdf-modes { margin-bottom: 22px }
-.pdf-modes button { background: #ece1ff; font-size: 14px }
+.pdf-modes button { background: #d2b5ff; font-size: 14px }
 .pdf-modes [aria-pressed=true] { background: #bda1ff; text-decoration: underline; text-underline-offset: 4px }
 .pdf-panel { text-align: left; padding: clamp(16px, 4vw, 32px) }
 #pdf-info { margin: 8px 0 20px }
@@ -30,7 +30,7 @@
 }
 #page-stack { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,155px),1fr)); gap: 14px }
 #page-stack li { margin: 0; border: 2px solid currentColor; border-radius: 9px; overflow: hidden }
-.pdf-thumb { display: grid; place-items: center; background: #ddd3ed; aspect-ratio: 1; overflow: hidden }
+.pdf-thumb { display: grid; place-items: center; background: #d2b5ff; aspect-ratio: 1; overflow: hidden }
 .pdf-thumb img { max-width: 74%; max-height: 74%; object-fit: contain }
 .pdf-thumb img:not([src]) { visibility: hidden }
 .check-page { display: flex; align-items: flex-start; gap: 4px; font-size: 12px; padding: 8px; overflow-wrap: anywhere }
