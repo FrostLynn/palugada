@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/logo.svg">
+  <title>Image Tools · Palugada</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/common.js"></script>
+  <script type="module" src="./editor.js"></script>
+  <link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <img src="/logo.svg" width="46" height="46" alt="">Palugada
+    </a>
+    <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14m0 3v.1"/></svg>Cara Pakai</button>
+    <button id="theme" aria-label="Mode gelap" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+    </button>
+  </header>
+  <main class="converter studio">
+    <a class="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Semua tools</a>
+    <h1>Image <span>Tools</span>
+      <svg class="star" viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffda42" d="M25 3Q33 28 60 21Q36 33 43 60Q31 36 4 44Q30 31 25 3Z"/></svg>
+      <svg class="rays" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22 11 4m5 24 22-15M21 39l19-1"/></svg>
+    </h1>
+    <p class="intro">Pilih alat untuk mengolah gambar kamu.</p>
+    <div id="modes" role="group" aria-label="Alat gambar"></div>
+    <section>
+      <div id="drop">
+        <svg class="folder" viewBox="0 0 160 112" aria-hidden="true">
+          <path fill="#ffbd37" d="M35 92 26 29Q25 22 32 22l30-3 13 11 45-4q6 0 6 7l7 56Z"/>
+          <g transform="rotate(10 88 49)">
+            <path fill="white" d="M59 10h43l17 16v58H59Z"/>
+            <path fill="#bda5ff" d="M102 10v16h17"/>
+            <path d="M72 35h31M72 44h23"/>
+          </g>
+          <path fill="#181618" d="M38 99 35 60l103-6-7 42Z"/>
+          <path fill="#ffdc48" d="M35 95 31 56q0-5 6-5l94-5q7 0 5 7l-9 39q-1 4-7 4l-79 4q-6 0-6-5Z"/>
+          <path stroke-width="4" d="M82 85V62m-10 11 10-11 10 11"/>
+          <path d="M12 32 5 28m12-6-6-10M143 82l9 5m-7-15 9-1"/>
+          <path fill="#bc9aff" d="M139 7q1 12 12 14-11 1-13 13-1-11-12-13 11-2 13-14ZM16 67q1 10 10 11-9 2-10 11-2-10-11-11 9-2 11-11Z"/>
+        </svg>
+        <h2 id="prompt">Seret &amp; lepas gambar di sini</h2>
+        <p id="formats">JPG, PNG, WebP, AVIF · Maks. 25 MB total</p>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" id="files" hidden multiple>
+        <button class="primary" id="choose">Pilih Gambar</button>
+      </div>
+      <div id="editor" hidden>
+        <div class="workspace">
+          <div class="source">
+            <div class="frame"><canvas id="preview"></canvas><div id="box" hidden></div></div>
+            <select id="source" aria-label="Gambar yang ditampilkan"></select>
+            <p id="dimensions"></p>
+            <button id="replace">Pilih ulang</button>
+          </div>
+          <form id="settings">
+            <h2 id="title"></h2>
+            <div id="controls"></div>
+            <button class="primary" id="process">Proses Gambar</button>
+          </form>
+        </div>
+        <div id="results" aria-live="polite"></div>
+      </div>
+      <p id="error" role="alert"></p>
+    </section>
+    <p class="note" id="privacy"></p>
+  </main>
+  <dialog>
+    <h2>Cara Pakai</h2>
+    <ol>
+      <li>Pilih alat dan masukkan satu atau beberapa gambar diam, maksimal 20 file dan 40 megapiksel per gambar.</li>
+      <li>Atur pilihan. Pengaturan berlaku untuk semua gambar. Untuk gabungan, urutan mengikuti daftar file.</li>
+      <li>Proses dan unduh hasil satu per satu atau sekaligus dalam ZIP.</li>
+    </ol>
+    <form method="dialog"><button class="primary">Tutup</button></form>
+  </dialog>
+</body>
+</html>

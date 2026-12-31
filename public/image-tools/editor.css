@@ -1,0 +1,76 @@
+.studio h1 { font-size: clamp(38px, 7vw, 70px) }
+.studio h1 span { background: #8ee3af }
+.studio .intro { margin: 20px auto 26px }
+#modes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+#modes button { font-size: 14px; padding: 13px 4px; gap: 7px; position: relative }
+#modes [aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  right: -9px;
+  top: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #131217 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E");
+}
+.workspace, .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.workspace { padding: 14px; text-align: left }
+.workspace > *, .pair > * { min-width: 0; overflow-wrap: anywhere }
+.source { text-align: center }
+.frame { position: relative; display: inline-block; max-width: 100%; overflow: hidden; border-radius: 8px }
+canvas { display: block; max-width: 100%; max-height: 340px; width: auto; height: auto }
+.studio:has(#box:not([hidden]), #swatch) canvas { cursor: crosshair; touch-action: none }
+#box { position: absolute; pointer-events: none; border: 2px dashed white; outline: 1px solid black; box-shadow: 0 0 0 800px #0007 }
+#dimensions, #controls p { font-size: 14px }
+#dimensions { margin-top: 10px }
+#replace { margin: 16px auto 0; padding: 8px 16px }
+#controls { display: grid; gap: 14px; margin: 16px 0 24px; grid-template-columns: minmax(0,1fr) }
+input, select, textarea {
+  font: inherit;
+  accent-color: #7651ff;
+  max-width: 100%;
+}
+input:not([type=checkbox],[type=color]), select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  border: 2px solid #131217;
+  padding: 9px;
+  background: white;
+  color: #131217;
+  border-radius: 8px;
+}
+input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle }
+#swatch { height: 68px; border: var(--edge); border-radius: 10px }
+#results > a { margin: 24px auto; width: fit-content }
+.result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px 6px;
+  border-top: 2px dashed currentColor;
+  margin-top: 18px;
+}
+.result img { max-width: min(100%, 320px); max-height: 260px }
+.result p { flex: 1 1 170px; overflow-wrap: anywhere }
+.result textarea { height: 160px }
+@media (max-width: 860px) {
+  #modes button { flex-direction: column; font-size: 13px }
+}
+@media (max-width: 640px) {
+  .studio h1 { font-size: 9.5vw }
+  #modes { grid-template-columns: repeat(2,1fr); gap: 11px }
+  #modes button { flex-direction: row; padding: 10px 2px; font-size: min(3.4vw, 15px) }
+  #modes svg { width: 17px; height: 17px }
+  .workspace { grid-template-columns: 100%; padding: 6px }
+  #process, .result .primary { width: 100% }
+  .studio .folder { width: 86px }
+  .studio #drop { padding: 18px 8px }
+  .studio .intro { margin: 16px auto 20px }
+}
