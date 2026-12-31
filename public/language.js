@@ -3,17 +3,52 @@ import { english } from './english.js'
 const picker = document.createElement('div')
 picker.className = 'language-picker'
 picker.translate = false
-const switcher = document.createElement('select')
+const switcher = document.createElement('button')
+switcher.type = 'button'
 switcher.id = 'language'
+switcher.setAttribute('aria-controls', 'language-options')
+switcher.setAttribute('aria-expanded', 'false')
+
+const menu = document.createElement('div')
+menu.id = 'language-options'
+menu.hidden = true
 for (const [code, name] of [['id', 'Bahasa Indonesia'], ['en', 'English']]) {
-  const option = new Option(name, code)
+  const option = document.createElement('button')
+  option.type = 'button'
   option.lang = code
-  switcher.add(option)
+  option.textContent = name
+  option.onclick = () => chooseLanguage(code)
+  menu.append(option)
 }
-const caption = document.createElement('span')
-caption.setAttribute('aria-hidden', 'true')
-picker.append(switcher, caption)
+picker.append(switcher, menu)
 document.querySelector('#theme').before(picker)
+
+function toggleMenu(open) {
+  menu.hidden = !open
+  switcher.setAttribute('aria-expanded', String(open))
+}
+
+switcher.onclick = () => toggleMenu(menu.hidden)
+picker.onkeydown = event => {
+  if (event.key === 'Escape' && !menu.hidden) {
+    event.preventDefault()
+    toggleMenu(false)
+    switcher.focus()
+  }
+  if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
+  event.preventDefault()
+  toggleMenu(true)
+  const next = event.key === 'ArrowDown'
+    ? event.target.nextElementSibling : event.target.previousElementSibling
+  if (event.target === switcher) menu.querySelector('[aria-pressed=true]').focus()
+  else (next ?? (event.key === 'ArrowDown' ? menu.firstElementChild : menu.lastElementChild)).focus()
+}
+picker.onfocusout = event => {
+  if (!picker.contains(event.relatedTarget)) toggleMenu(false)
+}
+document.addEventListener('pointerdown', event => {
+  if (!picker.contains(event.target)) toggleMenu(false)
+})
 
 const dynamic = [
   [/^Seret & lepas file gambar di sini$/, 'Drag & drop images here'],
@@ -76,9 +111,9 @@ function update(node) {
 
 function applyLanguage(language) {
   document.documentElement.lang = language
-  switcher.value = language
+  switcher.textContent = language.toUpperCase()
+  for (const option of menu.children) option.setAttribute('aria-pressed', String(option.lang === language))
   switcher.setAttribute('aria-label', language === 'en' ? 'Language' : 'Bahasa')
-  caption.textContent = language.toUpperCase()
   localize(document.querySelector('title'))
   localize(document.body)
 }
@@ -91,8 +126,9 @@ function restore() {
   }
 }
 
-switcher.onchange = () => {
-  const language = switcher.value
+function chooseLanguage(language) {
+  toggleMenu(false)
+  switcher.focus()
   applyLanguage(language)
   try {
     localStorage.setItem('language', language)
