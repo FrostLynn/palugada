@@ -2,7 +2,7 @@
 
 ## AI Disclosure
 
-The project uses OpenAI Codex to help design the interface, write and debug code, test features, and prepare documentation.
+The project uses AI to help design the interface, write and debug code, test features, and prepare documentation.
 
 Two features use models running on your local server. OCR uses Tesseract.js to recognize text in images and scanned PDFs. Remove Background uses U²-Net (u2netp) to separate the main subject from the background.
 
