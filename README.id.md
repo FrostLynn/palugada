@@ -2,7 +2,7 @@
 
 ## AI Disclosure
 
-Pengembangan Palugada menggunakan bantuan OpenAI Codex untuk merancang antarmuka, menulis dan memperbaiki kode, menguji fitur, serta menyusun dokumentasi.
+Pengembangan Palugada menggunakan bantuan AI untuk merancang antarmuka, menulis dan memperbaiki kode, menguji fitur, serta menyusun dokumentasi.
 
 Dua fitur Palugada menggunakan model yang berjalan di server lokal. OCR memakai Tesseract.js untuk mengenali teks dalam gambar dan PDF hasil pindai. Hapus Latar memakai U²-Net (u2netp) untuk memisahkan objek utama dari latar belakang.
 
